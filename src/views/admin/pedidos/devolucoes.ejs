@@ -1,0 +1,4 @@
+<%- include('../topo') %>
+<h1>Trocas e devoluções</h1><p class="suave">Para abrir uma nova, entre no pedido.</p>
+<% if (lista.length) { %><div class="cartao rolagem"><table class="tabela cartoes"><thead><tr><th>Pedido</th><th>Tipo</th><th>Cliente</th><th>Motivo</th><th>Data</th><th>Situação</th></tr></thead><tbody><% for (const d of lista) { %><tr><td data-titulo="Pedido"><a href="/admin/pedidos/<%= d.pedido_id %>#devolucoes"><strong><%= d.codigo %></strong></a></td><td data-titulo="Tipo"><%= d.tipo === 'troca' ? 'Troca' : 'Devolução' %></td><td data-titulo="Cliente"><%= d.cliente %></td><td class="quebra" data-titulo="Motivo"><%= d.motivo %></td><td data-titulo="Data"><%= data(d.criado_em) %></td><td data-titulo="Situação"><span class="status <%= d.status === 'solicitada' ? 'alerta' : '' %>"><%= STATUS[d.status] %></span></td></tr><% } %></tbody></table></div><% } else { %><p class="cartao vazio">Nenhuma solicitação.</p><% } %>
+<%- include('../rodape') %>

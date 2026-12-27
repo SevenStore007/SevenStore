@@ -1,0 +1,38 @@
+<%- include('topo') %>
+<div class="titulo"><h1>Visão geral</h1><% if (pode('pedidos.criar')) { %><a class="btn btn-forte" href="/admin/pedidos/novo"><%- icone('plus') %>Registrar venda</a><% } %></div>
+<% if (pendencias.length) { %>
+<section class="aviso"><%- icone('circle-info') %><div><strong>Falta preencher antes de abrir a loja:</strong> <%= pendencias.join(', ') %>. <a href="/admin/configuracoes">Abrir configurações</a></div></section>
+<% } %>
+<% if (aSeparar) { %><p class="aviso"><%- icone('box') %><a href="/admin/pedidos?status=pago"><%= aSeparar === 1 ? '1 pedido pago espera separação' : `${aSeparar} pedidos pagos esperam separação` %></a></p><% } %>
+<% if (relatorio) { const r = relatorio, qs = `?de=${r.de}&ate=${r.ate}`; %>
+<%- include('periodo', { de: r.de, ate: r.ate, agrupar: r.agrupar }) %>
+<dl class="numeros">
+  <div><dt>Faturamento</dt><dd><%= brl(r.resumo.faturamento) %></dd></div>
+  <div><dt>Pedidos pagos</dt><dd><%= r.resumo.pedidos %></dd></div>
+  <div><dt>Ticket médio</dt><dd><%= brl(r.resumo.ticket) %></dd></div>
+  <div><dt>Peças vendidas</dt><dd><%= r.resumo.pecas %></dd></div>
+</dl>
+<% if (r.resumo.reembolsado) { %><p class="aviso"><%- icone('rotate-left') %>Desse faturamento, <%= brl(r.resumo.reembolsado) %> foram reembolsados pelo site.</p><% } %>
+<% const nomePonto = p => r.agrupar === 'mes' ? new Date(`${p.inicio}T12:00:00Z`).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit', timeZone: 'UTC' }) : (r.agrupar === 'semana' ? 'Semana de ' : '') + data(p.inicio).slice(0, 5); %>
+<section class="cartao">
+  <div class="titulo"><h2>Vendas por <%= { dia: 'dia', semana: 'semana', mes: 'mês' }[r.agrupar] %></h2><a class="btn" href="/admin/relatorios/vendas.csv<%= qs %>"><%- icone('download') %>Baixar CSV</a></div>
+  <div class="grafico" data-grafico="<%= JSON.stringify(r.serie.map(p => ({ nome: nomePonto(p), total: p.total, pedidos: p.pedidos }))) %>" role="img" aria-label="Gráfico de barras do faturamento. Os valores estão na tabela abaixo."></div>
+  <details class="abre"><summary>Ver em tabela</summary><div class="rolagem"><table class="tabela"><thead><tr><th>Período</th><th class="num">Pedidos</th><th class="num">Faturamento</th></tr></thead><tbody><% for (const p of r.serie) { %><tr><td><%= nomePonto(p) %></td><td class="num"><%= p.pedidos %></td><td class="num"><%= brl(p.total) %></td></tr><% } %></tbody></table></div></details>
+</section>
+<div class="duas">
+  <section class="cartao"><h2>Pedidos por status</h2>
+    <% const maiorStatus = Math.max(...r.status.map(s => s.pedidos), 1); if (r.status.length) { %><div class="rolagem"><table class="tabela"><thead><tr><th>Status</th><th class="num">Pedidos</th><th class="num">Valor</th></tr></thead><tbody><% for (const s of r.status) { %><tr><td><a href="/admin/pedidos?status=<%= s.status %>&de=<%= r.de %>&ate=<%= r.ate %>"><%= STATUS_PEDIDO[s.status] %></a><svg class="barra" aria-hidden="true"><rect width="<%= Math.round(s.pedidos / maiorStatus * 100) %>%" height="6" rx="3"/></svg></td><td class="num"><%= s.pedidos %></td><td class="num"><%= brl(s.total) %></td></tr><% } %></tbody></table></div><% } else { %><p class="suave">Nenhum pedido no período.</p><% } %></section>
+  <section class="cartao"><div class="titulo"><h2>Mais vendidos</h2><a class="btn" href="/admin/relatorios/mais-vendidos.csv<%= qs %>" aria-label="Baixar mais vendidos em CSV"><%- icone('download') %>CSV</a></div>
+    <% const maiorVenda = Math.max(...r.vendidos.map(v => Number(v.pecas)), 1); if (r.vendidos.length) { %><div class="rolagem"><table class="tabela"><thead><tr><th>Produto</th><th class="num">Peças</th><th class="num">Total</th></tr></thead><tbody><% for (const v of r.vendidos) { %><tr><td><%= v.nome %><svg class="barra" aria-hidden="true"><rect width="<%= Math.round(v.pecas / maiorVenda * 100) %>%" height="6" rx="3"/></svg></td><td class="num"><%= v.pecas %></td><td class="num"><%= brl(v.total) %></td></tr><% } %></tbody></table></div><% } else { %><p class="suave">Nenhuma venda no período.</p><% } %></section>
+  <section class="cartao"><div class="titulo"><h2>Cupons usados</h2><a class="btn" href="/admin/relatorios/cupons.csv<%= qs %>" aria-label="Baixar cupons em CSV"><%- icone('download') %>CSV</a></div>
+    <% if (r.cupons.length) { %><div class="rolagem"><table class="tabela"><thead><tr><th>Cupom</th><th class="num">Pedidos</th><th class="num">Desconto</th><th class="num">Vendido</th></tr></thead><tbody><% for (const c of r.cupons) { %><tr><td><%= c.codigo %></td><td class="num"><%= c.pedidos %></td><td class="num"><%= brl(c.desconto) %></td><td class="num"><%= brl(c.total) %></td></tr><% } %></tbody></table></div><% } else { %><p class="suave">Nenhum cupom usado no período.</p><% } %></section>
+  <section class="cartao"><h2>Por origem e funcionário</h2>
+    <% if (r.origens.length) { %><div class="rolagem"><table class="tabela"><thead><tr><th>Venda</th><th class="num">Pedidos</th><th class="num">Total</th></tr></thead><tbody><% for (const o of r.origens) { %><tr><td><%= ORIGENS[o.origem] %></td><td class="num"><%= o.pedidos %></td><td class="num"><%= brl(o.total) %></td></tr><% } %><% for (const f of r.equipe) { %><tr><td><%- icone('user-tie') %> <%= f.nome %></td><td class="num"><%= f.pedidos %></td><td class="num"><%= brl(f.total) %></td></tr><% } %></tbody></table></div><% } else { %><p class="suave">Nenhuma venda no período.</p><% } %></section>
+  <% if (r.margem) { const m = Number(r.margem.receita) - Number(r.margem.custo); %>
+  <section class="cartao"><h2>Margem dos produtos</h2><dl class="ficha"><dt>Vendido</dt><dd><%= brl(r.margem.receita) %></dd><dt>Custo</dt><dd><%= brl(r.margem.custo) %></dd><dt>Margem</dt><dd><strong><%= brl(m) %></strong></dd></dl><p class="dica">Antes de descontos, frete e taxas.<% if (Number(r.margem.itens_sem_custo)) { %> <%= r.margem.itens_sem_custo %> itens vendidos não têm custo cadastrado, então a margem real é menor.<% } %></p></section>
+  <% } %>
+<% } else { %><div class="duas"><% } %>
+  <% if (pode('estoque.ver')) { %><section class="cartao"><div class="titulo"><h2>Estoque baixo</h2><% if (pode('relatorios.ver')) { %><a class="btn" href="/admin/relatorios/estoque-baixo.csv" aria-label="Baixar estoque baixo em CSV"><%- icone('download') %>CSV</a><% } %></div>
+  <% if (baixos.length) { %><div class="rolagem"><table class="tabela"><thead><tr><th>Produto</th><th class="num">Estoque</th><th class="num">Mínimo</th></tr></thead><tbody><% for (const b of baixos) { %><tr><td><%= b.nome %>, <%= b.tamanho %>, <%= b.cor %></td><td class="num"><strong class="<%= b.estoque ? '' : 'erro' %>"><%= b.estoque %></strong></td><td class="num"><%= b.estoque_minimo %></td></tr><% } %></tbody></table></div><p><a href="/admin/estoque?baixo=1">Ver todos</a></p><% } else { %><p class="suave">Tudo acima do mínimo.</p><% } %></section><% } %>
+</div>
+<%- include('rodape') %>

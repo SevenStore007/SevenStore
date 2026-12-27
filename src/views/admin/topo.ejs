@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title><%= titulo %> | Painel Seven Store</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="stylesheet" href="<%= asset('css/base.css') %>">
+<link rel="stylesheet" href="<%= asset('css/admin.css') %>">
+<script src="<%= asset('js/cep.js') %>" defer></script>
+<script src="<%= asset('js/admin.js') %>" defer></script>
+</head>
+<body class="painel-admin">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<%
+  const grupos = [
+    ['Vendas', [['/admin', 'chart-column', 'Visão geral', true], ['/admin/pedidos', 'receipt', 'Pedidos', pode('pedidos.ver')], ['/admin/devolucoes', 'rotate-left', 'Trocas e devoluções', pode('pedidos.ver'), pendentes.devolucoes], ['/admin/clientes', 'users', 'Clientes', pode('clientes.ver')]]],
+    ['Catálogo', [['/admin/produtos', 'box', 'Produtos', pode('produtos.ver')], ['/admin/estoque', 'warehouse', 'Estoque', pode('estoque.ver'), pendentes.estoque], ['/admin/categorias', 'bars', 'Categorias e menu', pode('catalogo.editar')], ['/admin/marcas', 'tags', 'Marcas', pode('catalogo.editar')], ['/admin/cores', 'palette', 'Cores', pode('catalogo.editar')], ['/admin/tamanhos', 'ruler', 'Tamanhos', pode('catalogo.editar')]]],
+    ['Loja', [['/admin/banners', 'image', 'Banners', pode('conteudo.editar')], ['/admin/promocoes', 'percent', 'Promoções', pode('cupons.editar')], ['/admin/cupons', 'ticket', 'Cupons', pode('cupons.editar')], ['/admin/pontos', 'coins', 'Pontos', pode('pontos.editar'), pendentes.brindes], ['/admin/recompensas', 'gift', 'Prêmios', pode('pontos.editar')], ['/admin/frete', 'truck-fast', 'Frete', pode('frete.editar')], ['/admin/avaliacoes', 'star', 'Avaliações', pode('avaliacoes.moderar'), pendentes.avaliacoes], ['/admin/reposicao', 'bell', 'Avisos de reposição', pode('mensagens.ver'), pendentes.reposicao], ['/admin/mensagens', 'message', 'Mensagens', pode('mensagens.ver'), pendentes.mensagens], ['/admin/novidades', 'bullhorn', 'Novidades', pode('mensagens.ver')], ['/admin/links', 'arrow-up-right-from-square', 'Endereços do site', true], ['/admin/configuracoes', 'gear', 'Configurações', pode('configuracoes.editar')]]],
+    ['Equipe', [['/admin/funcionarios', 'user-tie', 'Funcionários', eu.proprietario], ['/admin/perfis', 'shield-halved', 'Perfis e permissões', eu.proprietario], ['/admin/auditoria', 'clock-rotate-left', 'Auditoria', pode('auditoria.ver')]]]
+  ];
+  const atual = url => url === '/admin' ? caminho === url : caminho === url || caminho.startsWith(`${url}/`);
+-%>
+<header class="cabeca">
+  <button class="abre-menu" type="button" data-abre-menu aria-expanded="false" aria-controls="menu-painel"><%- icone('bars') %><span>Menu</span></button>
+  <a class="marca" href="/admin"><img src="/img/logo-header.png" width="600" height="118" alt="Seven Store, painel"></a>
+  <a class="ver-site" href="/" target="_blank" rel="noopener"><%- icone('store') %><span>Ver o site</span></a>
+</header>
+<nav class="lateral" id="menu-painel" aria-label="Painel">
+  <% for (const [grupo, links] of grupos) { const visiveis = links.filter(l => l[3]); if (!visiveis.length) continue; %>
+  <p><%= grupo %></p>
+  <ul><% for (const [url, icone_, nome, , n] of visiveis) { %><li><a href="<%= url %>"<% if (atual(url)) { %> aria-current="page"<% } %>><%- icone(icone_) %><span><%= nome %></span><% if (n) { %><b aria-label="<%= n %> para ver"><%= n %></b><% } %></a></li><% } %></ul>
+  <% } %>
+  <div class="eu">
+    <a href="/admin/minha-conta"<% if (caminho === '/admin/minha-conta') { %> aria-current="page"<% } %>><%- icone('user') %><span><strong><%= eu.nome %></strong><small><%= eu.perfil %></small></span></a>
+    <form action="/admin/sair" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button><%- icone('right-from-bracket') %>Sair</button></form>
+  </div>
+</nav>
+<main id="conteudo" tabindex="-1">
+<% if (locals.aviso) { %><p class="aviso aviso-<%= aviso.tipo %>" role="status"><%- icone(aviso.tipo === 'erro' ? 'triangle-exclamation' : 'circle-check') %><span class="quebra"><%= aviso.texto %></span></p><% } %>

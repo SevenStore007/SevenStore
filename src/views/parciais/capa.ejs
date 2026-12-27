@@ -1,0 +1,6 @@
+<header class="capa"><div class="largura">
+  <nav class="trilha" aria-label="Você está em"><a href="/">Início</a><% for (const t of locals.trilha?.length ? trilha : [{ nome: titulo }]) { %><span aria-hidden="true">/</span><% if (t.url) { %><a href="<%= t.url %>"><%= t.nome %></a><% } else { %><span aria-current="page"><%= t.nome %></span><% } } %></nav>
+  <h1><%= titulo %></h1>
+  <% if (locals.chamada) { %><p><%= chamada %></p><% } %>
+  <% if (locals.atalhos?.length) { %><nav class="pilulas" aria-label="Dentro de <%= trilha[0].nome %>"><% for (const a of atalhos) { %><a href="<%= a.url %>"<% if (a.url === atual) { %> aria-current="page"<% } %>><%= a.nome %></a><% } %></nav><% } %>
+</div></header>

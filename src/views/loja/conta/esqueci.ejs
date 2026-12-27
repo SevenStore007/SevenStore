@@ -1,0 +1,5 @@
+<%- include('../../parciais/topo') %>
+<section class="painel estreito"><h1>Recuperar senha</h1><%- include('../../parciais/mensagem') %>
+<% if (locals.enviado) { %><p>Se existir uma conta com esse e-mail, o link para criar uma nova senha chega em instantes. Ele vale por 30 minutos.</p><p><a class="btn" href="/conta/entrar">Voltar</a></p>
+<% } else { %><form action="/conta/esqueci" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><%- include('../../parciais/campo', { campo: { nome: 'email', rotulo: 'E-mail da conta', tipo: 'email', attrs: { autocomplete: 'email' } } }) %><button class="btn btn-forte btn-bloco">Enviar link</button></form><% } %></section>
+<%- include('../../parciais/rodape') %>

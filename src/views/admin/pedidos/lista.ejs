@@ -1,0 +1,8 @@
+<%- include('../topo') %>
+<div class="titulo"><h1>Pedidos</h1><% if (pode('pedidos.criar')) { %><a class="btn btn-forte" href="/admin/pedidos/novo"><%- icone('plus') %>Registrar venda</a><% } %></div>
+<form class="filtros"><%- include('../busca', { exemplo: 'Código, nome, e-mail ou telefone' }) %>
+<% for (const [nome, rotulo, mapa, atual_] of [['status', 'Status', STATUS_PEDIDO, status], ['origem', 'Origem', ORIGENS, origem]]) { %><label><%= rotulo %> <select name="<%= nome %>"><option value="">Todos</option><% for (const [v, n] of Object.entries(mapa)) { %><option value="<%= v %>"<% if (v === atual_) { %> selected<% } %>><%= n %></option><% } %></select></label><% } %>
+<label>De <input type="date" name="de" value="<%= query.de || '' %>"></label><label>Até <input type="date" name="ate" value="<%= query.ate || '' %>"></label><button class="btn">Filtrar</button></form>
+<p class="suave"><%= total === 1 ? '1 pedido' : `${total} pedidos` %></p>
+<% if (pedidos.length) { %><%- include('tabela') %><%- include('../../parciais/paginas') %><% } else { %><p class="cartao vazio">Nenhum pedido encontrado.</p><% } %>
+<%- include('../rodape') %>

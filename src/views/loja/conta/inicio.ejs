@@ -1,0 +1,6 @@
+<%- include('../../parciais/topo') %><%- include('abas') %>
+<p>Olá, <%= cliente.nome.split(' ')[0] %>.</p>
+<% if (avaliar.length) { %><p class="aviso"><%- icone('star') %>Você tem <%= avaliar.length %> <%= avaliar.length === 1 ? 'compra' : 'compras' %> para avaliar. <a href="/conta/avaliar">Avaliar</a></p><% } %>
+<% if (pedidos.length) { %><ul class="lista-pedidos"><% for (const p of pedidos) { %><li><a href="/pedido/<%= p.codigo %>"><b class="codigo"><%= p.codigo %></b><span><%= data(p.criado_em) %></span><span><%= Number(p.pecas) %> <%= Number(p.pecas) === 1 ? 'peça' : 'peças' %></span><b><%= brl(p.total) %></b><span class="status status-<%= p.status %>"><%= STATUS_PEDIDO[p.status] %></span><%- icone('chevron-right') %></a></li><% } %></ul>
+<% } else { %><section class="vazio"><p>Você ainda não fez nenhum pedido.</p><p><a class="btn btn-forte" href="/produtos">Ver produtos</a></p></section><% } %>
+<%- include('../../parciais/rodape') %>

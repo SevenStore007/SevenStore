@@ -1,0 +1,5 @@
+<%- include('../topo') %>
+<h1>Clientes</h1><form class="filtros"><%- include('../busca', { exemplo: 'Nome, e-mail ou telefone' }) %><button class="btn">Buscar</button></form>
+<p class="suave"><%= total === 1 ? '1 cliente' : `${total} clientes` %></p>
+<% if (clientes.length) { %><div class="cartao rolagem"><table class="tabela cartoes"><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Desde</th><th class="num">Pedidos</th><th class="num">Comprou</th></tr></thead><tbody><% for (const c of clientes) { %><tr><td data-titulo="Nome"><a href="/admin/clientes/<%= c.id %>"><strong><%= c.nome %></strong></a></td><td class="quebra" data-titulo="E-mail"><%= c.email %></td><td data-titulo="Telefone"><%= telefone(c.telefone) %></td><td data-titulo="Desde"><%= data(c.criado_em) %></td><td class="num" data-titulo="Pedidos"><%= c.pedidos %></td><td class="num" data-titulo="Comprou"><%= brl(c.total) %></td></tr><% } %></tbody></table></div><%- include('../../parciais/paginas') %><% } else { %><p class="cartao vazio">Nenhum cliente encontrado.</p><% } %>
+<%- include('../rodape') %>

@@ -1,0 +1,5 @@
+<%- include('../../parciais/topo') %><%- include('abas') %>
+<ul class="lista-enderecos"><% for (const e of enderecos) { %><li class="painel"><h2><%= e.apelido %><% if (e.principal) { %> <small>Principal</small><% } %></h2><p><%= e.rua %>, <%= e.numero %><%= e.complemento ? `, ${e.complemento}` : '' %><br><%= e.bairro %>, <%= e.cidade %>/<%= e.uf %><br><%= cep(e.cep) %></p><div class="botoes"><a class="btn" href="/conta/enderecos/<%= e.id %>"><%- icone('pen') %>Editar</a><form action="/conta/enderecos/<%= e.id %>/remover" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn"><%- icone('trash') %>Remover</button></form></div></li><% } %></ul>
+<% if (!enderecos.length) { %><p class="suave">Nenhum endereço cadastrado.</p><% } %>
+<p><a class="btn btn-forte" href="/conta/enderecos/novo"><%- icone('plus') %>Novo endereço</a></p>
+<%- include('../../parciais/rodape') %>

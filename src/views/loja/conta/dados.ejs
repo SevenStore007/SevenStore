@@ -1,0 +1,18 @@
+<%- include('../../parciais/topo') %><%- include('abas') %><%- include('../../parciais/mensagem') %>
+<% if (!cliente.email_confirmado_em) { %><form class="aviso confirmar" action="/conta/confirmar-email" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><%- icone('envelope') %><span>Confirme o e-mail <b><%= cliente.email %></b> pelo link que enviamos.</span><button class="btn">Enviar de novo</button></form><% } %>
+<div class="contato-corpo">
+<form class="painel" action="/conta/dados" method="post"><h2>Cadastro</h2><input type="hidden" name="_csrf" value="<%= csrf %>">
+<%- include('../../parciais/campo', { campo: { nome: 'nome', rotulo: 'Nome completo', attrs: { autocomplete: 'name', maxlength: 120 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'telefone', rotulo: 'Celular com DDD', tipo: 'tel', attrs: { autocomplete: 'tel', maxlength: 20 } } }) %>
+<p class="dica">E-mail da conta: <b><%= cliente.email %></b>. Para trocar o e-mail, fale com a loja.</p><button class="btn btn-forte">Salvar</button></form>
+<form class="painel" action="/conta/senha" method="post"><h2>Senha</h2><input type="hidden" name="_csrf" value="<%= csrf %>">
+<%- include('../../parciais/campo', { campo: { nome: 'senha_atual', rotulo: 'Senha atual', tipo: 'password', attrs: { autocomplete: 'current-password' } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'senha', rotulo: 'Nova senha', tipo: 'password', dica: 'Pelo menos 10 caracteres.', attrs: { autocomplete: 'new-password', minlength: 10, maxlength: 128 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'confirmar', rotulo: 'Repita a nova senha', tipo: 'password', attrs: { autocomplete: 'new-password', maxlength: 128 } } }) %>
+<button class="btn btn-forte">Trocar senha</button></form>
+</div>
+<section class="painel privacidade"><h2>Seus dados e a LGPD</h2><p>Você pode baixar uma cópia de tudo o que guardamos sobre você, ou excluir a conta. Na exclusão, seus dados pessoais são apagados; os valores dos pedidos ficam sem o seu nome, por exigência fiscal.</p>
+<% if (cliente.aceite_politica_em) { %><p class="dica">Você aceitou os <a href="/politicas/termos">termos de uso</a> e a <a href="/politicas/privacidade">política de privacidade</a> em <%= dataHora(cliente.aceite_politica_em) %>.</p><% } %>
+<p><a class="btn" href="/conta/meus-dados.json"><%- icone('download') %>Baixar meus dados</a></p>
+<details><summary>Excluir minha conta</summary><form action="/conta/excluir" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><%- include('../../parciais/campo', { campo: { nome: 'senha_atual', id: 'excluir', rotulo: 'Confirme com a sua senha', tipo: 'password', attrs: { autocomplete: 'current-password' } } }) %><button class="btn btn-perigo">Excluir conta de vez</button></form></details></section>
+<%- include('../../parciais/rodape') %>

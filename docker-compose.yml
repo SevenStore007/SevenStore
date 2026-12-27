@@ -1,0 +1,76 @@
+# Produção: site, MySQL, HTTPS automático (Caddy) e backup diário. Passo a passo em docs/DEPLOY.md.
+name: seven-store
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-seven_store}
+      MYSQL_USER: ${DB_USER:-seven}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Defina DB_ROOT_PASSWORD no .env}
+    volumes: [banco:/var/lib/mysql]
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER -e 'SELECT 1' $$MYSQL_DATABASE"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_URL: https://${DOMINIO:?Defina DOMINIO no .env}
+      TRUST_PROXY: 1
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_REDE_PRIVADA: "true"
+      STORAGE_DIR: /dados
+    volumes: [arquivos:/dados]
+    networks: [interna, externa]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+    networks: [externa]
+
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-seven_store}
+      DB_USER: ${DB_USER:-seven}
+      DB_PASSWORD: ${DB_PASSWORD}
+      STORAGE_DIR: /dados
+      BACKUP_DIR: /backups
+    entrypoint: ["sh", "-c", "while true; do sh /backup.sh || echo 'O backup falhou'; sleep 86400; done"]
+    volumes:
+      - ./scripts/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+      - arquivos:/dados:ro
+    networks: [interna]
+
+networks:
+  # O banco e o backup não têm acesso à internet, nem a internet a eles.
+  interna: { internal: true }
+  externa:
+
+volumes: { banco: , arquivos: , certificados: }

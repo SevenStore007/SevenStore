@@ -1,0 +1,84 @@
+<%- include('../parciais/topo', { imagemSocial: imagens.length ? urlImagem(imagens[0].arquivo, 1000) : null }) %>
+<nav class="trilha" aria-label="Você está em"><a href="/">Início</a><% for (const t of trilha) { %><span aria-hidden="true">/</span><% if (t.url) { %><a href="<%= t.url %>"><%= t.nome %></a><% } else { %><span aria-current="page"><%= t.nome %></span><% } } %></nav>
+<% const esgotado = !variacoes.some(v => v.tem); const medidas = tabelaMedidas(p.tabela_medidas); %>
+<article class="produto">
+  <div class="galeria<%= imagens.length > 1 ? '' : ' unica' %>" data-galeria>
+    <% if (imagens.length > 1) { %>
+    <div class="minis" role="group" aria-label="Fotos do produto">
+      <% imagens.forEach((i, n) => { %><button type="button" data-mini="<%= n %>" aria-label="Ver foto <%= n + 1 %>"<% if (!n) { %> aria-current="true"<% } %>><img src="<%= urlImagem(i.arquivo, 480) %>" alt="" width="96" height="120"></button><% }) %>
+    </div>
+    <% } %>
+    <div class="fotos" data-fotos tabindex="0" aria-label="Fotos ampliáveis">
+      <% imagens.forEach((i, n) => { %>
+      <a href="<%= urlImagem(i.arquivo, 1600) %>" data-zoom="<%= n %>"<% if (i.cor_id) { %> data-cor="<%= i.cor_id %>"<% } %>><img src="<%= urlImagem(i.arquivo, 1000) %>" srcset="<%= srcset(i.arquivo, 'produto') %>" sizes="(max-width: 760px) 92vw, 560px" alt="<%= i.alt || `${p.nome}, foto ${n + 1}` %>" width="1000" height="1250" <% if (n) { %>loading="lazy"<% } else { %>fetchpriority="high"<% } %>></a>
+      <% }) %>
+      <% if (!imagens.length) { %><%- include('../parciais/sem-foto') %><% } %>
+    </div>
+    <% if (imagens.length) { %><p class="dica-zoom" aria-hidden="true"><%- icone('magnifying-glass-plus') %>Clique para ampliar</p><% } %>
+  </div>
+  <div class="ficha">
+    <% if (p.marca) { %><p class="ficha-marca"><%= p.marca %></p><% } %>
+    <h1><%= p.nome %></h1>
+    <% if (p.preco_final < p.preco) { %><b class="selo selo-linha"><%= Math.round((1 - p.preco_final / p.preco) * 100) %>% OFF</b><% } %>
+    <%- include('../parciais/precos') %>
+    <% if (cfg.parcelas > 1) { %>
+    <details class="parcelas"><summary><%- icone('credit-card') %>Ver formas de pagamento</summary>
+      <table><tbody><% if (cfg.pix_percentual > 0) { %><tr class="gratis"><th scope="row">Pix</th><td><%= brl(precoPix(p.preco_final, cfg.pix_percentual)) %></td></tr><% } %>
+      <% for (let n = 1; n <= cfg.parcelas; n++) { %><tr><th scope="row"><%= n %>x sem juros</th><td><%= brl(parcela(p.preco_final, n)) %></td></tr><% } %></tbody></table></details>
+    <% } %>
+    <% if (!esgotado && pontosDe(p.preco_final)) { %><p class="ganha-pontos"><%- icone('coins') %><span>Compre com a sua conta e ganhe <b><%= pontosDe(p.preco_final) %> <%= pontosDe(p.preco_final) === 1 ? 'ponto' : 'pontos' %></b>. <a href="/pontos">Como funciona</a></span></p><% } %>
+    <form id="compra" action="/carrinho" method="post" data-compra data-variacoes="<%= JSON.stringify(variacoes) %>" data-nome="<%= p.nome %>" data-url="<%= urlSite %>/produto/<%= p.slug %>" data-zap="<%= cfg.whatsapp ? zap() : '' %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="produto_id" value="<%= p.id %>">
+      <% if (cores.length === 1) { %><input type="hidden" name="cor_id" value="<%= cores[0].id %>"><p class="cor-unica">Cor: <b><%= cores[0].nome %></b></p>
+      <% } else if (cores.length) { %>
+      <fieldset class="escolha"><legend>Cor</legend><% cores.forEach(c => { %><label class="cor"><input type="radio" name="cor_id" value="<%= c.id %>" required><span><svg class="amostra" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="<%= c.hex %>"/></svg><%= c.nome %></span></label><% }) %></fieldset>
+      <% } %>
+      <% if (tamanhos.length) { %>
+      <fieldset class="escolha"><legend>Tamanho</legend><% tamanhos.forEach(t => { %><label><input type="radio" name="tamanho_id" value="<%= t.id %>" required<% if (tamanhos.length === 1) { %> checked<% } %>><span><%= t.nome %></span></label><% }) %>
+      <% if (medidas) { %><a class="link-medidas" href="#medidas"><%- icone('ruler') %>Tabela de medidas</a><% } %></fieldset>
+      <% } %>
+      <p class="estoque" data-estoque aria-live="polite"><% if (esgotado) { %>Produto fora de estoque.<% } else if (p.mostrar_estoque) { %><%= Number(p.estoque_total) %> <%= Number(p.estoque_total) === 1 ? 'unidade disponível' : 'unidades disponíveis' %><% } %></p>
+      <% if (!esgotado) { %><div data-acoes-compra>
+      <div class="linha-compra">
+        <div class="passo"><button type="button" data-passo="-1" aria-label="Diminuir quantidade"><%- icone('minus') %></button><input name="quantidade" value="1" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" aria-label="Quantidade"><button type="button" data-passo="1" aria-label="Aumentar quantidade"><%- icone('plus') %></button></div>
+        <button class="btn btn-forte" name="acao" value="comprar"><%- icone('bag-shopping') %>Comprar</button>
+      </div>
+      <button class="btn btn-bloco" name="acao" value="adicionar"><%- icone('cart-plus') %>Adicionar ao carrinho</button>
+      <a class="btn btn-zap btn-bloco" data-link-zap href="<%= zap(`Quero comprar: ${p.nome}\n${urlSite}/produto/${p.slug}`) %>" <% if (cfg.whatsapp) { %>target="_blank" rel="noopener"<% } %>><%- icone('whatsapp') %>Comprar pelo WhatsApp</a>
+      </div><% } %>
+      <p class="resposta-compra" data-resposta aria-live="polite"></p>
+    </form>
+    <%- include('../parciais/me-avise', { esgotado }) %>
+    <section class="caixa"><h2><%- icone('truck-fast') %>Calcular frete</h2>
+      <form class="linha-cep" action="/frete" method="post" data-frete>
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="produto_id" value="<%= p.id %>"><input type="hidden" name="quantidade" value="1">
+        <input name="cep" value="<%= cep.replace(/^(\d{5})/, '$1-') %>" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-label="CEP" required><button class="btn">Calcular</button>
+      </form>
+      <div data-opcoes-frete aria-live="polite"></div>
+    </section>
+    <% if (pagamentoOnline) { %><section class="caixa caixa-linha"><%- icone('lock') %><p><b>Pagamento protegido.</b> Você paga pelo Mercado Pago e a loja não vê os dados do seu cartão.</p></section><% } %>
+    <section class="caixa"><h2><%- icone('rotate-left') %>Trocas e devoluções</h2>
+      <p>Compras pela internet podem ser devolvidas em até 7 dias depois do recebimento (art. 49 do Código de Defesa do Consumidor).<% if (cfg.prazo_troca_dias) { %> Trocas em até <%= cfg.prazo_troca_dias %> dias.<% } %> <a href="/politicas/trocas-e-devolucoes">Ver a política completa</a></p>
+    </section>
+  </div>
+</article>
+<section class="descricao">
+  <h2>Descrição</h2>
+  <% for (const b of blocosTexto(p.descricao)) { if (b.tipo === 'lista') { %><ul><% for (const i of b.itens) { %><li><%= i %></li><% } %></ul><% } else { %><p><%= b.texto %></p><% } } %>
+  <% if (medidas) { %>
+  <h3 id="medidas">Tabela de medidas</h3>
+  <div class="rolagem" tabindex="0" role="region" aria-label="Tabela de medidas"><table><thead><tr><% for (const c of medidas.cabecalho) { %><th scope="col"><%= c %></th><% } %></tr></thead><tbody><% for (const l of medidas.linhas) { %><tr><% l.forEach((c, i) => { if (i) { %><td><%= c %></td><% } else { %><th scope="row"><%= c %></th><% } }) %></tr><% } %></tbody></table></div>
+  <% } %>
+</section>
+<% if (avaliacoes.length) { %><section class="secao"><header><h2>Quem comprou avaliou</h2></header><div class="lista-avaliacoes"><% for (const a of avaliacoes) { %><%- include('../parciais/avaliacao', { a }) %><% } %></div></section><% } %>
+<% if (similares.length) { %>
+<section class="secao" data-trilho><header><h2>Produtos similares</h2><div class="trilho-setas"><button class="seta" data-rolar="-1" aria-label="Ver anteriores"><%- icone('chevron-left') %></button><button class="seta" data-rolar="1" aria-label="Ver próximos"><%- icone('chevron-right') %></button></div></header>
+  <div class="trilho" tabindex="0" role="region" aria-label="Produtos similares"><% for (const s of similares) { %><%- include('../parciais/card', { p: s }) %><% } %></div>
+</section>
+<% } %>
+<% if (imagens.length) { %>
+<dialog class="zoom" data-dialogo aria-label="Foto ampliada"><button class="seta zoom-fechar" data-fechar aria-label="Fechar"><%- icone('xmark') %></button><img alt=""><% if (imagens.length > 1) { %><button class="seta seta-ant" data-zoom-mover="-1" aria-label="Foto anterior"><%- icone('chevron-left') %></button><button class="seta seta-prox" data-zoom-mover="1" aria-label="Próxima foto"><%- icone('chevron-right') %></button><% } %></dialog>
+<% } %>
+<% if (!esgotado) { %><div class="barra-compra" data-barra-compra hidden><p><b><%= brl(p.preco_final) %></b><% if (cfg.pix_percentual > 0) { %><small><%= brl(precoPix(p.preco_final, cfg.pix_percentual)) %> com Pix</small><% } %></p><button class="btn" form="compra" name="acao" value="comprar"><%- icone('bag-shopping') %>Comprar</button></div><% } %>
+<%- include('../parciais/rodape') %>

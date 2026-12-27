@@ -1,0 +1,7 @@
+<%- include('../../parciais/topo') %><%- include('abas') %>
+<form class="painel medio" method="post"><%- include('../../parciais/mensagem') %><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="campos">
+<%- include('../../parciais/campo', { campo: { nome: 'apelido', rotulo: 'Nome do endereço', classe: 'c6', dica: 'Por exemplo: Casa, Trabalho.', attrs: { maxlength: 40 } } }) %>
+<%- include('../../parciais/campos-endereco') %></div>
+<label class="marcar"><input type="checkbox" name="principal"<% if (dados.principal) { %> checked<% } %>> <span>Usar como endereço principal</span></label>
+<div class="botoes"><button class="btn btn-forte">Salvar endereço</button> <a class="btn" href="/conta/enderecos">Cancelar</a></div></form>
+<%- include('../../parciais/rodape') %>

@@ -1,0 +1,5 @@
+<%- include('../topo') %>
+<h1>Perfis e permissões</h1><p class="suave">A mudança vale na próxima página que a pessoa abrir.</p>
+<% for (const p of perfis) { %><section class="cartao"><h2><%= p.nome %> <small class="suave"><%= p.pessoas === 1 ? '1 pessoa' : `${p.pessoas} pessoas` %></small></h2>
+<% if (p.proprietario) { %><p>Tem todas as permissões e é o único que gerencia funcionários e perfis.</p><% } else { %><form action="/admin/perfis/<%= p.id %>" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><fieldset class="permissoes"><legend class="oculto">Permissões de <%= p.nome %></legend><% for (const [k, n] of Object.entries(PERMISSOES)) { %><label><input type="checkbox" name="permissoes" value="<%= k %>"<% if (p.permissoes.includes(k)) { %> checked<% } %>><%= n %></label><% } %></fieldset><button class="btn btn-forte">Salvar <%= p.nome %></button></form><% } %></section><% } %>
+<%- include('../rodape') %>

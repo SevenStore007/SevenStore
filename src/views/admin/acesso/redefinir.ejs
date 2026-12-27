@@ -1,0 +1,9 @@
+<%- include('topo') %>
+<% if (valido) { %>
+<form action="/admin/redefinir" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="token" value="<%= dados.token %>">
+<%- include('../../parciais/campo', { campo: { nome: 'senha', rotulo: 'Nova senha', tipo: 'password', dica: 'Pelo menos 10 caracteres.', attrs: { autocomplete: 'new-password', minlength: 10, maxlength: 128 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'confirmar', rotulo: 'Repita a senha', tipo: 'password', attrs: { autocomplete: 'new-password' } } }) %>
+<button class="btn btn-forte btn-bloco">Salvar senha</button></form>
+<% } else { %><p>Esse link venceu ou já foi usado. <a href="/admin/esqueci">Peça um novo</a>.</p><% } %>
+<p class="centro"><a href="/admin/entrar">Ir para a entrada</a></p>
+<%- include('../rodape') %>

@@ -1,0 +1,5 @@
+<%- include('../../parciais/topo') %><%- include('abas') %>
+<p class="suave">Cada etapa dos seus pedidos aparece aqui e também chega por e-mail.</p>
+<% if (lista.length) { %><ul class="lista-avisos"><% for (const a of lista) { %><li<% if (a.id > vistoAte) { %> class="novo"<% } %>><a href="/pedido/<%= a.codigo %>"><%- icone({ enviado: 'truck-fast', entregue: 'house', cancelado: 'xmark', devolvido: 'rotate-left', em_separacao: 'box' }[a.status] || 'circle-check') %><span><b><%= AVISO_PEDIDO[a.status] || STATUS_PEDIDO[a.status] %></b><% if (a.status === 'enviado' && a.rastreio) { %><span>Código de rastreio: <%= a.rastreio %></span><% } %><% if (a.nota && a.autor !== 'Pagamento on-line') { %><span><%= a.nota %></span><% } %><small>Pedido <%= a.codigo %>, <%= dataHora(a.criado_em) %></small></span><%- icone('chevron-right') %></a></li><% } %></ul>
+<% } else { %><section class="vazio"><p>Nenhum aviso ainda. Quando você fizer um pedido, as etapas aparecem aqui.</p></section><% } %>
+<%- include('../../parciais/rodape') %>

@@ -1,0 +1,15 @@
+<%- include('../topo') %>
+<% const campo = c => include('../../parciais/campo', { campo: c }); %>
+<p class="volta"><a href="/admin/pedidos"><%- icone('chevron-left') %>Pedidos</a></p><h1>Registrar venda</h1><p class="suave">Para vendas pelo WhatsApp ou na loja física. O estoque baixa ao salvar.</p>
+<%- include('../../parciais/mensagem') %>
+<form action="/admin/pedidos/novo" method="post" data-venda><input type="hidden" name="_csrf" value="<%= csrf %>">
+<section class="cartao"><h2>Produtos</h2><div class="campo"><label for="busca-produto">Buscar produto</label><input id="busca-produto" type="search" placeholder="Digite o nome" autocomplete="off" maxlength="60" data-busca-variacao><p class="dica" aria-live="polite" data-busca-info>Só aparecem peças com estoque.</p></div><ul class="achados" data-achados></ul>
+<table class="tabela"><thead><tr><th>Peça</th><th class="num">Preço</th><th>Quantidade</th><th><span class="oculto">Remover</span></th></tr></thead><tbody data-linhas data-iniciais="<%= JSON.stringify(linhas.map(l => ({ id: l.variacao_id, texto: `${l.nome}, ${l.tamanho}, ${l.cor}`, estoque: l.estoque, preco: Number(l.preco_final), quantidade: l.quantidade }))) %>"></tbody></table></section>
+<section class="cartao"><h2>Cliente</h2><div class="campos"><%- campo({ nome: 'nome', rotulo: 'Nome', classe: 'c2', attrs: { maxlength: 120 } }) %><%- campo({ nome: 'telefone', rotulo: 'WhatsApp', tipo: 'tel', obrigatorio: false, classe: 'c2' }) %><%- campo({ nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: false, classe: 'c2' }) %></div><p class="dica">Com o e-mail confirmado de um cliente, a venda entra no histórico dele.</p></section>
+<section class="cartao"><details class="abre"<% if (dados.cep || dados.rua || erros.cep || erros.rua) { %> open<% } %>><summary>Endereço de entrega</summary><p class="dica">Preencha só se a peça vai ser enviada.</p><div class="campos"><%- include('../../parciais/campos-endereco', { enderecoOpcional: true }) %></div></details></section>
+<section class="cartao"><h2>Venda</h2><div class="campos">
+<%- campo({ nome: 'origem', rotulo: 'Origem', tipo: 'select', opcoes: [['loja', 'Loja física'], ['whatsapp', 'WhatsApp']], classe: 'c2' }) %><%- campo({ nome: 'forma', rotulo: 'Pagamento', tipo: 'select', opcoes: Object.entries(FORMAS_PAGAMENTO), classe: 'c2' }) %><%- campo({ nome: 'status', rotulo: 'Situação', tipo: 'select', opcoes: [['entregue', 'Pago e entregue'], ['pago', 'Pago, falta entregar'], ['aguardando_pagamento', 'Aguardando pagamento']], classe: 'c2' }) %>
+<% if (pode('pedidos.desconto')) { %><%- campo({ nome: 'desconto', rotulo: 'Desconto (R$)', obrigatorio: false, classe: 'c3', attrs: { inputmode: 'decimal' } }) %><% } %><%- campo({ nome: 'frete', rotulo: 'Frete (R$)', obrigatorio: false, classe: 'c3', attrs: { inputmode: 'decimal' } }) %>
+<%- campo({ nome: 'observacao', rotulo: 'Observação', obrigatorio: false, classe: 'c6', attrs: { maxlength: 500 } }) %></div>
+<p class="total-venda">Total: <strong data-total aria-live="polite">R$ 0,00</strong></p><button class="btn btn-forte">Registrar venda</button></section></form>
+<%- include('../rodape') %>

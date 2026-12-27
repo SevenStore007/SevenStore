@@ -1,0 +1,27 @@
+<%- include('../parciais/topo', { larga: true }) %>
+<header class="capa"><div class="largura"><h1>Pontos</h1><p>A cada <%= brl(cfg.pontos_cada) %> em produtos, você ganha <b><%= cfg.pontos_ganha %> <%= cfg.pontos_ganha === 1 ? 'ponto' : 'pontos' %></b>. Junte e troque por cupons e brindes.</p>
+<% if (logado) { %><p class="saldo-pontos"><%- icone('coins') %><span><b><%= saldo %></b> <%= saldo === 1 ? 'ponto' : 'pontos' %> na sua conta</span></p>
+<% } else { %><p class="botoes"><a class="btn" href="/conta/entrar?voltar=/pontos">Entrar</a><a class="btn" href="/conta/cadastro?voltar=/pontos">Criar conta</a></p><% } %></div></header>
+<div class="largura">
+<% if (!cfg.pontos_trocas) { %><p class="aviso"><%- icone('circle-info') %>As trocas estão pausadas no momento. Seus pontos continuam guardados.</p><% } %>
+<h2 class="titulo-secao">Prêmios</h2>
+<% if (premios.length) { %><ul class="premios"><% for (const p of premios) { const falta = p.pontos - saldo, acabou = p.estoque === 0; %><li>
+  <div class="premio-foto"><% if (p.imagem) { %><img src="<%= urlImagem(p.imagem, 480) %>" alt="" width="480" height="480" loading="lazy"><% } else if (p.tipo === 'cupom') { %><b><%= p.cupom_tipo === 'percentual' ? `${p.cupom_valor}%` : brl(p.cupom_valor).replace(',00', '') %></b><small>de desconto</small><% } else { %><%- icone('gift') %><% } %></div>
+  <div class="premio-corpo"><h3><%= p.nome %></h3><% if (p.descricao) { %><p><%= p.descricao %></p><% } %>
+  <% if (p.tipo === 'cupom') { %><p class="dica">Vale uma vez, por <%= p.cupom_dias %> dias<%= p.cupom_minimo ? `, em compras a partir de ${brl(p.cupom_minimo)}` : '' %>.</p><% } %><% if (p.estoque && p.estoque <= 5) { %><p class="dica">Restam <%= p.estoque %>.</p><% } %></div>
+  <p class="premio-pontos"><%- icone('coins') %><b><%= p.pontos %></b> pontos</p>
+  <% if (logado && cfg.pontos_trocas && !acabou && falta <= 0) { %><form action="/pontos/trocar" method="post" data-confirmar="Trocar <%= p.pontos %> pontos por “<%= p.nome %>”?"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="recompensa_id" value="<%= p.id %>"><input type="hidden" name="chave" value="<%= p.chave %>"><button class="btn btn-forte btn-bloco">Trocar</button></form>
+  <% } else { %><button class="btn btn-bloco" disabled><%= acabou ? 'Acabou' : !cfg.pontos_trocas ? 'Trocas pausadas' : !logado ? 'Entre para trocar' : `Faltam ${falta} pontos` %></button><% } %></li><% } %></ul>
+<% } else { %><p class="vazio">Os prêmios aparecem aqui em breve. Você já pode ir juntando pontos.</p><% } %>
+<% if (logado) { %>
+<div class="duas-listas"><section id="minhas-trocas"><h2 class="titulo-secao">Minhas trocas</h2>
+<% if (trocas.length) { %><ul class="extrato"><% for (const t of trocas) { const vencido = t.cupom && new Date(t.cupom_fim) <= new Date(); %><li><div><b><%= t.nome %></b>
+  <% if (t.status === 'cancelado') { %><span>Cancelada. Os pontos voltaram.</span>
+  <% } else if (t.cupom) { %><span>Cupom <b class="codigo"><%= t.cupom %></b></span><span><%= t.cupom_usos ? 'Já usado' : vencido ? 'Vencido' : `Use no carrinho, com a conta aberta, até ${data(t.cupom_fim)}` %></span>
+  <% } else { %><span>Código <b class="codigo"><%= t.codigo %></b></span><span><%= t.status === 'entregue' ? 'Entregue' : 'Falta receber. Combine a entrega com a loja.' %></span><% if (t.status === 'pendente') { %><a href="<%= zap(`Olá! Troquei meus pontos por: ${t.nome}. Código ${t.codigo}. Como faço para receber?`) %>" <% if (cfg.whatsapp) { %>target="_blank" rel="noopener"<% } %>>Combinar pelo WhatsApp</a><% } %><% } %>
+  <small><%= dataHora(t.criado_em) %></small></div><b>−<%= t.pontos %></b></li><% } %></ul><% } else { %><p class="suave">Você ainda não fez nenhuma troca.</p><% } %></section>
+<section><h2 class="titulo-secao">Extrato</h2>
+<% if (extrato.length) { %><ul class="extrato"><% for (const m of extrato) { %><li><div><b><%= { compra: 'Compra', estorno: 'Compra cancelada ou devolvida', troca: 'Troca', troca_cancelada: 'Troca cancelada', ajuste: 'Ajuste da loja' }[m.tipo] %></b><span><% if (m.pedido) { %><a href="/pedido/<%= m.pedido %>"><%= m.motivo %></a><% } else { %><%= m.motivo %><% } %></span><small><%= dataHora(m.criado_em) %></small></div><b class="<%= m.pontos > 0 ? 'gratis' : '' %>"><%= m.pontos > 0 ? '+' : '−' %><%= Math.abs(m.pontos) %></b></li><% } %></ul><% } else { %><p class="suave">Seus pontos entram aqui quando o pagamento da compra é confirmado.</p><% } %></section></div><% } %>
+<section class="texto como-pontos"><h2>Como funciona</h2><ul><li>Entre na sua conta antes de comprar. Compra feita sem conta não gera pontos.</li><li>Os pontos entram sozinhos quando o pagamento é confirmado. O frete não conta.</li><li>Se a compra for cancelada ou devolvida, os pontos dela saem.</li><li>O cupom trocado vale só na sua conta. Pontos não viram dinheiro.</li></ul></section>
+</div>
+<%- include('../parciais/rodape') %>

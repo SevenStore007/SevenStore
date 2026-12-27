@@ -1,0 +1,5 @@
+<%- include('../parciais/topo') %>
+<section class="vazio"><h1>Novidades</h1>
+<% if (feito) { %><p>Pronto. Você não vai mais receber nossas novidades.</p><p><a class="btn btn-forte" href="/">Ir para o início</a></p>
+<% } else { %><p>Quer parar de receber novidades da Seven Store?</p><form action="/novidades/cancelar" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="token" value="<%= token %>"><button class="btn btn-forte">Cancelar inscrição</button></form><% } %></section>
+<%- include('../parciais/rodape') %>

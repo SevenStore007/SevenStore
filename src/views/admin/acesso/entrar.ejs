@@ -1,0 +1,7 @@
+<%- include('topo') %>
+<form action="/admin/entrar" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<%- include('../../parciais/campo', { campo: { nome: 'email', rotulo: 'E-mail', tipo: 'email', attrs: { autocomplete: 'username' } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'senha', rotulo: 'Senha', tipo: 'password', attrs: { autocomplete: 'current-password' } } }) %>
+<button class="btn btn-forte btn-bloco">Continuar</button></form>
+<p class="centro"><a href="/admin/esqueci">Esqueci a senha</a></p>
+<%- include('../rodape') %>

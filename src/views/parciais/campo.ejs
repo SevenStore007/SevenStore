@@ -1,0 +1,24 @@
+<%
+  // Campo com rótulo, valor já digitado e mensagem de erro ligada ao campo.
+  const c = { tipo: 'text', obrigatorio: true, classe: '', attrs: {}, ...locals.campo };
+  const valor = c.valor !== undefined ? c.valor : locals.dados?.[c.nome];
+  const erro = locals.erros?.[c.nome];
+  const idCampo = `c-${c.id || c.nome}`;
+  const extras = { ...c.attrs, ...(c.sugestoes && { list: `${idCampo}-lista` }), ...(erro && { 'aria-invalid': 'true' }), ...((erro || c.dica) && { 'aria-describedby': `${idCampo}-info` }) };
+  const atributos = Object.entries(extras).filter(([, v]) => v !== false && v !== undefined);
+-%>
+<div class="campo <%= c.classe %>">
+  <label for="<%= idCampo %>"><%= c.rotulo %><% if (!c.obrigatorio) { %> <small>(opcional)</small><% } %></label>
+  <% if (c.tipo === 'select') { %>
+  <select id="<%= idCampo %>" name="<%= c.nome %>"<% if (c.obrigatorio) { %> required<% } %><% for (const [k, v] of atributos) { %> <%= k %>="<%= v %>"<% } %>>
+    <% if (c.vazio !== undefined) { %><option value=""><%= c.vazio %></option><% } %>
+    <% for (const o of c.opcoes) { const [v, r] = Array.isArray(o) ? o : [o, o]; %><option value="<%= v %>"<% if (String(valor ?? '') === String(v)) { %> selected<% } %>><%= r %></option><% } %>
+  </select>
+  <% } else if (c.tipo === 'textarea') { %>
+  <textarea id="<%= idCampo %>" name="<%= c.nome %>"<% if (c.obrigatorio) { %> required<% } %><% for (const [k, v] of atributos) { %> <%= k %>="<%= v %>"<% } %>><%= valor ?? '' %></textarea>
+  <% } else { %>
+  <input id="<%= idCampo %>" name="<%= c.nome %>" type="<%= c.tipo %>"<% if (c.tipo !== 'password') { %> value="<%= valor ?? '' %>"<% } %><% if (c.obrigatorio) { %> required<% } %><% for (const [k, v] of atributos) { %> <%= k %>="<%= v %>"<% } %>>
+  <% } %>
+  <% if (c.sugestoes) { %><datalist id="<%= idCampo %>-lista"><% for (const s of c.sugestoes) { %><option value="<%= s.url %>"><%= s.nome %></option><% } %></datalist><% } %>
+  <% if (erro || c.dica) { %><p id="<%= idCampo %>-info" class="<%= erro ? 'erro' : 'dica' %>"><%= erro || c.dica %></p><% } %>
+</div>

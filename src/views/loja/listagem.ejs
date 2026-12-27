@@ -1,0 +1,49 @@
+<%- include('../parciais/topo', { larga: true, semIndexar: locals.semIndexar || marcados > 0 }) %>
+<%- include('../parciais/capa', { trilha: trilha.length ? trilha : [{ nome: titulo }] }) %>
+<div class="largura">
+<div class="catalogo" data-catalogo>
+  <details class="lateral" data-filtro open>
+    <summary><%- icone('filter') %>Filtrar<% if (marcados) { %> <b><%= marcados %></b><% } %></summary>
+    <form action="<%= caminho %>">
+      <% if (busca) { %><input type="hidden" name="q" value="<%= busca %>"><% } %>
+      <input type="hidden" name="ordem" value="<%= ordem %>">
+      <% const grupos = [['Categoria', 'categoria'], ['Cor', 'cor'], ['Tamanho', 'tamanho'], ['Marca', 'marca']];
+         for (const [nome, chave] of grupos) { const opcoes = facetas[chave]; if (!opcoes.length) continue;
+         const linha = o => { %>
+        <label class="opcao"><input type="checkbox" name="<%= chave %>" value="<%= o.slug %>"<% if (filtros[chave].includes(o.slug)) { %> checked<% } %>><% if (o.hex) { %><svg class="amostra" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="<%= o.hex %>"/></svg><% } %><span><%= o.nome %></span> <small>(<%= o.n %>)</small></label>
+      <% }; %>
+      <fieldset><legend><%= nome %></legend>
+        <% opcoes.slice(0, 6).forEach(linha); if (opcoes.length > 6) { %>
+        <details class="ver-mais"<% if (opcoes.slice(6).some(o => filtros[chave].includes(o.slug))) { %> open<% } %>><summary>Ver mais</summary><% opcoes.slice(6).forEach(linha); %></details>
+        <% } %>
+      </fieldset>
+      <% } %>
+      <fieldset><legend>Preço</legend>
+        <div class="faixa-preco">
+          <label>De<input name="min" inputmode="decimal" placeholder="R$" value="<%= filtros.min ? reais(filtros.min) : '' %>"></label>
+          <label>Até<input name="max" inputmode="decimal" placeholder="R$" value="<%= filtros.max ? reais(filtros.max) : '' %>"></label>
+          <button class="btn">Aplicar</button>
+        </div>
+      </fieldset>
+      <% if (marcados) { %><a class="limpar" href="<%= caminho %><%= busca ? `?q=${encodeURIComponent(busca)}` : '' %>"><%- icone('xmark') %>Limpar filtros</a><% } %>
+    </form>
+  </details>
+  <section aria-label="Produtos">
+    <div class="barra-lista">
+      <p aria-live="polite"><%= total %> <%= total === 1 ? 'produto' : 'produtos' %></p>
+      <form action="<%= caminho %>" data-ordem>
+        <% for (const [k, v] of Object.entries(query)) for (const x of [v].flat()) if (!['ordem', 'pagina'].includes(k)) { %><input type="hidden" name="<%= k %>" value="<%= x %>"><% } %>
+        <label>Ordenar por <select name="ordem"><% for (const [k, nome] of Object.entries(ordenacoes)) { %><option value="<%= k %>"<% if (k === ordem) { %> selected<% } %>><%= nome %></option><% } %></select></label>
+        <noscript><button class="btn">Ordenar</button></noscript>
+      </form>
+    </div>
+    <% if (produtos.length) { %>
+    <div class="grade"><% for (const p of produtos) { %><%- include('../parciais/card', { p }) %><% } %></div>
+    <%- include('../parciais/paginas') %>
+    <% } else { %>
+    <div class="vazio"><p>Nenhum produto encontrado<%= marcados ? ' com esses filtros' : '' %>.</p><p><a class="btn btn-forte" href="<%= marcados ? caminho : '/produtos' %><%= marcados && busca ? `?q=${encodeURIComponent(busca)}` : '' %>"><%= marcados ? 'Limpar filtros' : 'Ver todos os produtos' %></a></p></div>
+    <% } %>
+  </section>
+</div>
+</div>
+<%- include('../parciais/rodape') %>

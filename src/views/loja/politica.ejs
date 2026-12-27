@@ -1,0 +1,9 @@
+<%- include('../parciais/topo', { larga: true }) %><%- include('../parciais/capa') %>
+<div class="largura"><article class="texto">
+  <% if (nome === 'trocas-e-devolucoes') { %><p class="destaque">Compras feitas pela internet podem ser canceladas em até 7 dias depois do recebimento, com devolução do valor pago (art. 49 do Código de Defesa do Consumidor).</p><% } %>
+  <% for (const b of blocos) { if (b.tipo === 'titulo') { %><h2><%= b.texto %></h2><% } else if (b.tipo === 'lista') { %><ul><% for (const i of b.itens) { %><li><%= i %></li><% } %></ul><% } else { %><p><%= b.texto %></p><% } } %>
+  <% if (nome === 'trocas-e-devolucoes') { %><p><a class="btn btn-forte" href="/conta">Pedir troca pelo meu pedido</a> <a class="btn" href="/contato">Falar com a loja</a></p><% } %>
+  <% if (nome === 'privacidade') { %><p><a class="btn btn-forte" href="/conta/dados">Baixar ou excluir meus dados</a> <a class="btn" href="/contato">Falar sobre meus dados</a></p><% } %>
+  <nav class="outras-politicas" aria-label="Outras políticas"><% for (const [slug, texto] of [['termos', 'Termos de uso'], ['privacidade', 'Privacidade'], ['frete', 'Frete'], ['trocas-e-devolucoes', 'Trocas e devoluções']]) { if (slug !== nome) { %><a href="/politicas/<%= slug %>"><%= texto %></a><% } } %></nav>
+</article></div>
+<%- include('../parciais/rodape') %>

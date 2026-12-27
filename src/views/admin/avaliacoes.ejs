@@ -1,0 +1,8 @@
+<%- include('topo') %>
+<h1>Avaliações</h1><p class="suave">Só quem comprou e recebeu consegue avaliar. Elas aparecem no site depois de aprovadas.</p>
+<% if (!lista.length) { %><p class="cartao vazio">Nenhuma avaliação ainda.</p><% } %>
+<% for (const a of lista) { %><article class="cartao"><div class="titulo"><h2><%= a.produto %></h2><span class="status <%= a.status === 'pendente' ? 'alerta' : '' %>"><%= { pendente: 'Pendente', aprovada: 'Aprovada', recusada: 'Recusada' }[a.status] %></span></div>
+<p><%- include('../parciais/estrelas', { nota: a.nota }) %> <span class="suave"><%= a.cliente %>, pedido <%= a.codigo %>, <%= data(a.criado_em) %></span></p><p class="quebra"><%= a.texto %></p>
+<form action="/admin/avaliacoes/<%= a.id %>" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><%- include('../parciais/campo', { campo: { id: `resposta-${a.id}`, nome: 'resposta', rotulo: 'Resposta da loja', tipo: 'textarea', obrigatorio: false, valor: a.resposta, attrs: { rows: 2, maxlength: 1000 } } }) %>
+<p class="botoes"><button class="btn btn-forte" name="status" value="aprovada"><%= a.status === 'aprovada' ? 'Salvar resposta' : 'Aprovar' %></button><button class="btn" name="status" value="recusada">Recusar</button></p></form></article><% } %>
+<%- include('rodape') %>

@@ -1,0 +1,12 @@
+<%- include('topo') %>
+<h1>Minha conta</h1>
+<div class="duas">
+<section class="cartao"><h2>Seus dados</h2><dl class="ficha"><dt>Nome</dt><dd><%= eu.nome %></dd><dt>E-mail</dt><dd><%= eu.email %></dd><dt>Telefone</dt><dd><%= telefone(eu.telefone) || 'Não informado' %></dd><dt>Cargo</dt><dd><%= eu.cargo || 'Não informado' %></dd><dt>Perfil</dt><dd><%= eu.perfil %></dd><dt>Verificação em duas etapas</dt><dd>Ativa, com <%= eu.codigos_reserva?.length || 0 %> códigos de reserva restantes</dd></dl>
+<p class="dica">Quem altera esses dados é o proprietário, em Funcionários.</p></section>
+<section class="cartao"><h2>Trocar a senha</h2><%- include('../parciais/mensagem') %>
+<form action="/admin/minha-conta/senha" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<%- include('../parciais/campo', { campo: { nome: 'senha_atual', rotulo: 'Senha atual', tipo: 'password', attrs: { autocomplete: 'current-password' } } }) %>
+<%- include('../parciais/campo', { campo: { nome: 'senha', rotulo: 'Nova senha', tipo: 'password', dica: 'Pelo menos 10 caracteres.', attrs: { autocomplete: 'new-password', minlength: 10, maxlength: 128 } } }) %>
+<%- include('../parciais/campo', { campo: { nome: 'confirmar', rotulo: 'Repita a nova senha', tipo: 'password', attrs: { autocomplete: 'new-password' } } }) %>
+<button class="btn btn-forte">Trocar senha</button></form></section></div>
+<%- include('rodape') %>

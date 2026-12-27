@@ -1,0 +1,50 @@
+<%- include('../parciais/topo', { larga: true }) %>
+<h1 class="oculto">Seven Store, streetwear e hip hop</h1>
+<% if (banners.length) { %>
+<section class="carrossel" aria-roledescription="carrossel" aria-label="Destaques da loja" data-carrossel>
+  <%# A faixa rola sozinha no navegador: dá para arrastar com o dedo mesmo sem JavaScript. %>
+  <div class="slides" data-arrastar><% banners.forEach((b, i) => { %>
+    <a class="slide" href="<%= b.link %>" aria-label="<%= b.titulo %>">
+      <picture>
+        <% if (b.imagem_celular) { %><source media="(max-width: 760px)" srcset="<%= srcset(b.imagem_celular, 'bannerCelular') %>" sizes="90vw"><% } %>
+        <img src="<%= urlImagem(b.imagem, 1920) %>" srcset="<%= srcset(b.imagem, 'banner') %>" sizes="100vw" alt="<%= b.titulo %>" width="1920" height="720" <% if (i) { %>loading="lazy"<% } else { %>fetchpriority="high"<% } %>>
+      </picture>
+    </a><% }) %>
+  </div>
+  <% if (banners.length > 1) { %>
+  <button class="seta seta-ant" data-mover="-1" aria-label="Banner anterior"><%- icone('chevron-left') %></button>
+  <button class="seta seta-prox" data-mover="1" aria-label="Próximo banner"><%- icone('chevron-right') %></button>
+  <div class="pontos"><% banners.forEach((b, i) => { %><button data-slide="<%= i %>" aria-label="Ir para o banner <%= i + 1 %>" <% if (!i) { %>aria-current="true"<% } %>></button><% }) %></div>
+  <% } %>
+</section>
+<% } %>
+<% if (categorias.length) { %>
+<nav class="colecoes largura" aria-label="Comprar por categoria"><ul>
+  <% for (const c of categorias) { %><li><a href="/categoria/<%= c.slug %>"><span class="colecao-foto"><% if (c.imagem) { %><img src="<%= urlImagem(c.imagem, 480) %>" alt="" width="480" height="600" loading="lazy"><% } else { %><i aria-hidden="true"><%= c.nome[0] %></i><% } %></span><span><% c.nome.split('/').forEach((parte, i) => { %><% if (i) { %>/<wbr><% } %><%= parte %><% }) %></span></a></li><% } %>
+</ul></nav>
+<% } %>
+<%
+  const secoes = [
+    ['Lançamentos', '/lancamentos', lancamentos, 'Novidades em breve.', 'Ver os lançamentos'],
+    ['Mais Vendidos', '/mais-vendidos', vendidos, 'Em breve, as peças favoritas de quem compra aqui.', 'Ver a loja toda'],
+    ...(destaques.length ? [['Destaques', '/produtos', destaques, '', 'Ver a loja toda']] : [])
+  ];
+%>
+<% secoes.forEach(([nome, url, lista, vazio, texto], i) => { %>
+<section class="secao<%= i === 1 ? ' secao-escura' : '' %>"><div class="largura">
+  <header><h2><%= nome %></h2><% if (lista.length) { %><a href="<%= url %>">Ver tudo<%- icone('chevron-right') %></a><% } %></header>
+  <% if (lista.length) { %><%- include('../parciais/grade', { lista, convite: { url: i ? '/produtos' : url, texto } }) %>
+  <% } else { %><p class="suave"><%= vazio %> <a href="/produtos">Ver todos os produtos</a></p><% } %>
+</div></section>
+<% }) %>
+<% if (avaliacoes.length) { %>
+<section class="secao"><div class="largura"><header><h2>Quem comprou avaliou</h2><a href="/avaliacoes">Ver todas<%- icone('chevron-right') %></a></header>
+  <div class="lista-avaliacoes"><% for (const a of avaliacoes) { %><%- include('../parciais/avaliacao', { a, comProduto: true }) %><% } %></div></div></section>
+<% } %>
+<section class="beneficios largura" aria-label="Como funciona a compra"><ul>
+  <li><%- icone('lock') %><div><h3>Pagamento protegido</h3><p><%= pagamentoOnline ? 'Pix ou cartão validados pelo Mercado Pago.' : 'O pagamento é combinado direto com a loja.' %></p></div></li>
+  <li><%- icone('truck-fast') %><div><h3>Frete</h3><p>Entregas feitas pelos Correios e pelos nossos entregadores.</p></div></li>
+  <li><%- icone('rotate-left') %><div><h3>7 dias para desistir</h3><p>Comprou pelo site e mudou de ideia? <a href="/politicas/trocas-e-devolucoes">Veja como devolver</a>.</p></div></li>
+  <li><%- icone('whatsapp') %><div><h3>Fale com a loja</h3><p>Ficou com dúvida? <a href="<%= zap('Olá! Vim pelo site da Seven Store.') %>">Chame a gente</a>.</p></div></li>
+</ul></section>
+<%- include('../parciais/rodape') %>

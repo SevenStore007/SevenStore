@@ -1,0 +1,15 @@
+<%- include('../topo') %>
+<div class="titulo"><h1><%= r.titulo %></h1><a class="btn btn-forte" href="<%= base %>/novo"><%- icone('plus') %>Cadastrar <%= r.singular %></a></div>
+<% if (r.ajuda) { %><p class="suave"><%= r.ajuda %></p><% } %>
+<% if (linhas.length) { %>
+<div class="cartao rolagem"><table class="tabela cartoes"><thead><tr><% for (const c of r.colunas) { %><th><%= c.titulo %></th><% } %><th><span class="oculto">Ações</span></th></tr></thead><tbody>
+<% for (const l of linhas) { const nomeLinha = l[r.campos[0].nome]; %><tr>
+  <% for (const c of r.colunas) { %><td data-titulo="<%= c.titulo %>"><% if (c.imagem) { %><img class="mini-banner" src="<%= urlImagem(c.imagem(l), 960) %>" alt=""><% } if (c.cor) { %><svg class="amostra" aria-hidden="true"><circle cx="50%" cy="50%" r="45%" fill="<%= c.cor(l) %>"/></svg><% } %><% if (c.forte?.(l)) { %><strong><%= c.valor(l) %></strong><% } else { %><%= c.valor(l) %><% } %></td><% } %>
+  <td class="acoes">
+    <% if (r.ordenavel) { for (const [direcao, i, nome] of [['subir', 'arrow-up', 'Subir'], ['descer', 'arrow-down', 'Descer']]) { %><form action="<%= base %>/<%= l.id %>/mover" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="so-icone" name="direcao" value="<%= direcao %>" title="<%= nome %>" aria-label="<%= nome %> <%= nomeLinha %>"><%- icone(i) %></button></form><% } } %>
+    <a class="so-icone" href="<%= base %>/<%= l.id %>" title="Editar" aria-label="Editar <%= nomeLinha %>"><%- icone('pen') %></a>
+    <form action="<%= base %>/<%= l.id %>/excluir" method="post" data-confirmar="Excluir “<%= nomeLinha %>”? Não dá para desfazer."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="so-icone perigo" title="Excluir" aria-label="Excluir <%= nomeLinha %>"><%- icone('trash') %></button></form>
+  </td></tr><% } %>
+</tbody></table></div>
+<% } else { %><p class="cartao vazio">Nada cadastrado ainda.</p><% } %>
+<%- include('../rodape') %>

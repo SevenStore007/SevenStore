@@ -1,0 +1,5 @@
+<% if (opcoes.length) { %>
+<ul class="fretes">
+  <% for (const o of opcoes) { %><li><span><%= o.nome %><small><%= o.prazo %></small></span><b class="<%= o.valor ? '' : 'gratis' %>"><%= o.valor ? brl(o.valor) : 'Grátis' %></b></li><% } %>
+</ul>
+<% } else { %><p class="erro"><%= uf ? 'Ainda não há envio cadastrado para esse CEP. Fale com a loja.' : 'Não reconhecemos esse CEP. Confira os números.' %></p><% } %>

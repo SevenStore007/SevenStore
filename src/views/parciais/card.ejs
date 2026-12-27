@@ -1,0 +1,18 @@
+<% const link = `/produto/${p.slug}`; const esgotado = Number(p.estoque_total) === 0; %>
+<article class="card<%= esgotado ? ' esgotado' : '' %>">
+  <a class="card-foto" href="<%= link %>" tabindex="-1" aria-hidden="true">
+    <% if (p.preco_final < p.preco) { %><b class="selo"><%= Math.round((1 - p.preco_final / p.preco) * 100) %>% OFF</b><% } else if (p.lancamento) { %><b class="selo selo-novo">Novo</b><% } %>
+    <% if (p.imagem) { %><img src="<%= urlImagem(p.imagem, 480) %>" srcset="<%= srcset(p.imagem, 'produto') %>" sizes="(max-width: 760px) 46vw, 300px" alt="" loading="lazy" width="480" height="600">
+    <% if (p.imagem2) { %><img class="segunda" src="<%= urlImagem(p.imagem2, 480) %>" alt="" loading="lazy" width="480" height="600"><% } %>
+    <% } else { %><%- include('sem-foto') %><% } %>
+    <% if (esgotado) { %><span class="faixa-esgotado">Fora de estoque</span><% } %>
+  </a>
+  <h3><a href="<%= link %>"><%= p.nome %></a></h3>
+  <% if (p.cores?.length > 1) { %><p class="card-cores"><span class="oculto">Cores: <%= p.cores.map(c => c.nome).join(', ') %></span><% for (const c of p.cores.slice(0, 6)) { %><svg class="amostra" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="<%= c.hex %>"/></svg><% } %></p><% } %>
+  <% if (p.tamanhos?.length) { %><p class="card-tamanhos"><span class="oculto">Tamanhos: </span><% for (const t of p.tamanhos.slice(0, 6)) { %><span><%= t %></span> <% } %></p><% } %>
+  <%- include('precos', { p }) %>
+  <div class="card-botoes">
+    <% if (esgotado) { %><a class="btn" href="<%= link %>#me-avise" aria-label="Me avise quando chegar: <%= p.nome %>"><%- icone('bell') %>Me avise</a><% } else { %><a class="btn btn-forte" href="<%= link %>" aria-label="Comprar <%= p.nome %>"><%- icone('bag-shopping') %>Comprar</a><% } %>
+    <a class="btn btn-zap" href="<%= zap(`${esgotado ? 'Quando chega' : 'Tenho interesse em'}: ${p.nome}\n${urlSite}${link}`) %>" <% if (cfg.whatsapp) { %>target="_blank" rel="noopener"<% } %> title="Falar pelo WhatsApp" aria-label="Falar sobre <%= p.nome %> pelo WhatsApp"><%- icone('whatsapp') %></a>
+  </div>
+</article>

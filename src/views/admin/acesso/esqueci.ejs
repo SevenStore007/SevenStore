@@ -1,0 +1,8 @@
+<%- include('topo') %>
+<% if (enviado) { %><p>Se houver um acesso ativo com esse e-mail, você vai receber um link que vale por 30 minutos.</p><p class="suave">Não chegou? Peça ao proprietário para redefinir o seu acesso em Funcionários.</p>
+<% } else { %><p>Vamos enviar um link para criar uma nova senha. O código do celular continua sendo pedido.</p>
+<form action="/admin/esqueci" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<%- include('../../parciais/campo', { campo: { nome: 'email', rotulo: 'E-mail', tipo: 'email', attrs: { autocomplete: 'username' } } }) %>
+<button class="btn btn-forte btn-bloco">Enviar link</button></form><% } %>
+<p class="centro"><a href="/admin/entrar">Voltar</a></p>
+<%- include('../rodape') %>

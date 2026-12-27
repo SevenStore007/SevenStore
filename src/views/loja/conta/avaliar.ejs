@@ -1,0 +1,8 @@
+<%- include('../../parciais/topo') %><%- include('abas') %>
+<% if (!pendentes.length) { %><p class="suave">Nada para avaliar agora. Os produtos aparecem aqui depois da entrega.</p><% } %>
+<div class="contato-corpo"><% for (const p of pendentes) { const id = `${p.pedido_id}-${p.produto_id}`; %>
+<form class="painel" action="/conta/avaliar" method="post"><h2><%= p.nome %></h2><p class="dica">Pedido <%= p.codigo %></p><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="pedido_id" value="<%= p.pedido_id %>"><input type="hidden" name="produto_id" value="<%= p.produto_id %>">
+<fieldset class="escolha"><legend>Nota</legend><% for (const n of [1, 2, 3, 4, 5]) { %><label><input type="radio" name="nota" value="<%= n %>" required><span><%= n %> <%- icone('star') %></span></label><% } %></fieldset>
+<%- include('../../parciais/campo', { campo: { nome: 'texto', id: `texto-${id}`, rotulo: 'Como foi?', tipo: 'textarea', dica: 'Seu primeiro nome aparece junto da avaliação.', attrs: { rows: 4, minlength: 5, maxlength: 1000 } } }) %>
+<button class="btn btn-forte">Enviar avaliação</button></form><% } %></div>
+<%- include('../../parciais/rodape') %>

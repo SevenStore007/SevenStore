@@ -1,0 +1,49 @@
+<%- include('../topo') %>
+<% const edita = pode('produtos.editar'), campo = c => include('../../parciais/campo', { campo: c }), marcar = (nome, rotulo) => include('../campo-marcar', { nome, rotulo, valor: dados[nome] }); %>
+<p class="volta"><a href="/admin/produtos"><%- icone('chevron-left') %>Produtos</a></p>
+<div class="titulo"><h1><%= titulo %></h1><% if (atual) { %><span class="botoes"><span class="status <%= atual.ativo ? 'status-entregue' : '' %>"><%= atual.ativo ? 'Visível' : 'Oculto' %></span><% if (atual.fora_de_estoque) { %><span class="status alerta">Fora de estoque</span><% } %><% if (atual.ativo) { %><a class="btn" href="/produto/<%= atual.slug %>" target="_blank" rel="noopener"><%- icone('arrow-up-right-from-square') %>Ver no site</a><% } %></span><% } %></div>
+<%- include('../../parciais/mensagem') %>
+<% if (atual) { %><nav class="abas" aria-label="Partes do produto"><a href="#dados">Dados</a><a href="#fotos">Fotos (<%= fotos.length %>)</a><a href="#variacoes">Tamanhos, cores e estoque</a></nav><% } %>
+<form id="dados" action="/admin/produtos/<%= atual ? atual.id : 'novo' %>" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<fieldset class="campos-livres"<% if (!edita) { %> disabled<% } %>>
+<section class="cartao"><h2>Descrição</h2>
+<%- campo({ nome: 'nome', rotulo: 'Nome', attrs: { maxlength: 140 } }) %>
+<%- campo({ nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', attrs: { rows: 6, maxlength: 8000 } }) %>
+<%- campo({ nome: 'tabela_medidas', rotulo: 'Tabela de medidas', tipo: 'textarea', obrigatorio: false, dica: 'Uma linha por tamanho, com as colunas separadas por |. A primeira linha é o cabeçalho.', attrs: { rows: 5, maxlength: 3000, placeholder: 'Tamanho | Largura | Comprimento\nM | 56 cm | 74 cm' } }) %></section>
+<section class="cartao"><h2>Categoria e marca</h2><div class="campos" data-categorias>
+<%- campo({ nome: 'categoria_id', rotulo: 'Categoria', tipo: 'select', vazio: 'Escolha', opcoes: categorias.filter(c => !c.pai_id).map(c => [c.id, c.nome]), classe: 'c2' }) %>
+<div class="campo c2"><label for="c-subcategoria_id">Subcategoria <small>(opcional)</small></label><select id="c-subcategoria_id" name="subcategoria_id"><option value="">Nenhuma</option><% for (const s of categorias.filter(c => c.pai_id)) { %><option value="<%= s.id %>" data-pai="<%= s.pai_id %>"<% if (String(dados.subcategoria_id) === String(s.id)) { %> selected<% } %>><%= s.pai %>: <%= s.nome %></option><% } %></select><% if (erros.subcategoria_id) { %><p class="erro"><%= erros.subcategoria_id %></p><% } %></div>
+<%- campo({ nome: 'marca_id', rotulo: 'Marca', tipo: 'select', obrigatorio: false, vazio: 'Sem marca', opcoes: marcas.map(m => [m.id, m.nome]), classe: 'c2' }) %></div></section>
+<section class="cartao"><h2>Preço</h2><div class="campos">
+<%- campo({ nome: 'preco', rotulo: 'Preço (R$)', attrs: { inputmode: 'decimal' }, classe: 'c2' }) %>
+<%- campo({ nome: 'preco_promocional', rotulo: 'Preço promocional (R$)', obrigatorio: false, dica: 'Só vale com “Em promoção” marcado.', attrs: { inputmode: 'decimal' }, classe: 'c2' }) %>
+<% if (pode('custos.ver')) { %><%- campo({ nome: 'custo', rotulo: 'Custo (R$)', obrigatorio: false, dica: 'Não aparece no site.', attrs: { inputmode: 'decimal' }, classe: 'c2' }) %><% } %></div></section>
+<section class="cartao"><h2>Pacote para o frete</h2><div class="campos quatro">
+<% for (const [nome, rotulo] of [['peso_g', 'Peso (g)'], ['altura_cm', 'Altura (cm)'], ['largura_cm', 'Largura (cm)'], ['comprimento_cm', 'Comprimento (cm)']]) { %><%- campo({ nome, rotulo, tipo: 'number', attrs: { min: 1, inputmode: 'numeric' }, classe: 'c1' }) %><% } %></div></section>
+<section class="cartao"><h2>Exibição</h2>
+<%- atual ? marcar('ativo', 'Visível no site') : '' %><%- marcar('fora_de_estoque', 'Fora de estoque: continua no site, sem o botão de comprar, e o cliente pode pedir para ser avisado') %><%- marcar('lancamento', 'Lançamento') %><%- marcar('destaque', 'Destaque: aparece na página inicial enquanto não há vendas suficientes') %><%- marcar('promocao', 'Em promoção') %><%- marcar('mostrar_estoque', 'Mostrar a quantidade em estoque para o cliente') %></section>
+<% if (edita) { %><p class="botoes fixo"><button class="btn btn-forte"><%= atual ? 'Salvar dados' : 'Criar e enviar fotos' %></button></p><% } %>
+</fieldset></form>
+
+<% if (atual) { const post = `/admin/produtos/${atual.id}`; %>
+<% const coresDoProduto = [...new Map(variacoes.map(v => [v.cor_id, v.cor]))]; %>
+<section class="cartao" id="fotos"><h2>Fotos (<%= fotos.length %> de <%= MAX_IMAGENS %>)</h2>
+<% if (fotos.length) { %><ul class="fotos"><% fotos.forEach((f, i) => { %><li><img src="<%= urlImagem(f.arquivo, 480) %>" alt="Foto <%= i + 1 %>" width="200" height="200" loading="lazy"><% if (!i) { %><span class="status">Principal</span><% } %>
+<% if (edita) { %><div class="botoes"><form action="<%= post %>/imagens/mover" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="imagem_id" value="<%= f.id %>"><% for (const [para, ic, nome, inativo] of [['antes', 'chevron-left', 'Mover para antes', !i], ['depois', 'chevron-right', 'Mover para depois', i === fotos.length - 1], ['principal', 'star', 'Tornar principal', !i]]) { %><button class="so-icone" name="para" value="<%= para %>" title="<%= nome %>" aria-label="<%= nome %>: foto <%= i + 1 %>"<% if (inativo) { %> disabled<% } %>><%- icone(ic) %></button><% } %></form>
+<form action="<%= post %>/imagens/remover" method="post" data-confirmar="Remover esta foto?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="so-icone perigo" name="imagem_id" value="<%= f.id %>" title="Remover" aria-label="Remover foto <%= i + 1 %>"><%- icone('trash') %></button></form></div>
+<% if (coresDoProduto.length > 1) { %><form class="cor-foto" action="<%= post %>/imagens/cor" method="post" data-envia-ao-mudar><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="imagem_id" value="<%= f.id %>"><label>Cor <select name="cor_id"><option value="">Todas</option><% for (const [idCor, nome] of coresDoProduto) { %><option value="<%= idCor %>"<% if (f.cor_id === idCor) { %> selected<% } %>><%= nome %></option><% } %></select></label><noscript><button class="btn btn-p">Salvar</button></noscript></form><% } %><% } %></li><% }) %></ul><% } else { %><p class="suave">Sem fotos. O site mostra “Foto em breve”.</p><% } %>
+<% if (edita && fotos.length < MAX_IMAGENS) { %><form action="<%= post %>/imagens" method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="<%= csrf %>"><%- include('../campo-arquivo', { nome: 'imagens', rotulo: 'Enviar fotos', dica: `JPG, PNG ou WebP, até 8 MB cada. O site mostra as fotos em pé, na proporção 4 x 5 (por exemplo, 1080 x 1350). Cabem mais ${MAX_IMAGENS - fotos.length}.`, multiplo: true, obrigatorio: true, atual: null }) %><button class="btn btn-forte">Enviar</button></form><% } %></section>
+
+<section class="cartao" id="variacoes"><h2>Tamanhos, cores e estoque</h2>
+<% if (variacoes.length) { %><div class="rolagem"><table class="tabela cartoes"><thead><tr><th>Tamanho</th><th>Cor</th><th class="num">Estoque</th><th>Mínimo e venda</th></tr></thead><tbody><% for (const v of variacoes) { %><tr><td data-titulo="Tamanho"><strong><%= v.tamanho %></strong></td><td data-titulo="Cor"><svg class="amostra" aria-hidden="true"><circle cx="50%" cy="50%" r="45%" fill="<%= v.hex %>"/></svg><%= v.cor %></td><td class="num" data-titulo="Estoque"><%= v.estoque %></td>
+<td data-titulo="Mínimo e venda"><% if (edita) { %><form class="em-linha" action="<%= post %>/variacoes/salvar" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="variacao_id" value="<%= v.id %>"><input class="curto" type="number" name="estoque_minimo" min="0" max="9999" value="<%= v.estoque_minimo %>" aria-label="Estoque mínimo de <%= v.tamanho %> <%= v.cor %>" required><label><input type="checkbox" name="ativo" value="1"<% if (v.ativo) { %> checked<% } %>> À venda</label><button class="btn btn-p">Salvar</button></form><% } else { %><%= v.estoque_minimo %>, <%= v.ativo ? 'à venda' : 'fora de venda' %><% } %></td></tr><% } %></tbody></table></div>
+<% if (pode('estoque.movimentar')) { %><p><a href="/admin/estoque?busca=<%= encodeURIComponent(atual.nome) %>">Registrar entrada, saída ou ajuste</a></p><% } %><% } else { %><p class="suave">Cadastre ao menos um tamanho e uma cor para o produto poder ser vendido.</p><% } %>
+<% if (edita) { %><details class="abre"<% if (!variacoes.length) { %> open<% } %>><summary>Adicionar tamanhos e cores</summary>
+<form action="<%= post %>/variacoes" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<p class="dica">Cada tamanho marcado é combinado com cada cor marcada. O que já existe não muda de estoque.</p>
+<fieldset class="opcoes"><legend>Tamanhos</legend><% for (const t of tamanhos) { %><label><input type="checkbox" name="tamanhos" value="<%= t.id %>"><%= t.nome %></label><% } %></fieldset>
+<fieldset class="opcoes"><legend>Cores</legend><% for (const c of cores) { %><label><input type="checkbox" name="cores" value="<%= c.id %>"><svg class="amostra" aria-hidden="true"><circle cx="50%" cy="50%" r="45%" fill="<%= c.hex %>"/></svg><%= c.nome %></label><% } %></fieldset>
+<div class="campos"><%- campo({ id: 'novo-estoque', nome: 'estoque', rotulo: 'Estoque inicial de cada', tipo: 'number', valor: 0, attrs: { min: 0, max: 99999, ...(!pode('estoque.movimentar') && { readonly: '' }) }, classe: 'c3' }) %><%- campo({ id: 'novo-minimo', nome: 'estoque_minimo', rotulo: 'Avisar quando chegar a', tipo: 'number', valor: 2, attrs: { min: 0, max: 9999 }, classe: 'c3' }) %></div>
+<button class="btn btn-forte">Adicionar</button></form></details><% } %></section>
+<% } %>
+<%- include('../rodape') %>

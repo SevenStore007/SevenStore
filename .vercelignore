@@ -1,0 +1,9 @@
+.env*
+backups
+database/exemplos
+deploy
+docs
+storage
+tests
+Dockerfile
+docker-compose.yml

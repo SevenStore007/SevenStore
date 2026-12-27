@@ -1,0 +1,13 @@
+<%- include('../../parciais/topo') %>
+<section class="painel estreito"><h1>Criar conta</h1><%- include('../../parciais/mensagem') %>
+<form action="/conta/cadastro" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="voltar" value="<%= dados.voltar || '' %>">
+<%- include('../../parciais/campo', { campo: { nome: 'nome', rotulo: 'Nome completo', attrs: { autocomplete: 'name', maxlength: 120 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'email', rotulo: 'E-mail', tipo: 'email', attrs: { autocomplete: 'email', maxlength: 190 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'telefone', rotulo: 'Celular com DDD', tipo: 'tel', attrs: { autocomplete: 'tel', maxlength: 20 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'senha', rotulo: 'Senha', tipo: 'password', dica: 'Pelo menos 10 caracteres.', attrs: { autocomplete: 'new-password', minlength: 10, maxlength: 128 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'confirmar', rotulo: 'Repita a senha', tipo: 'password', attrs: { autocomplete: 'new-password', maxlength: 128 } } }) %>
+<label class="marcar"><input type="checkbox" name="aceite" required> <span>Li e aceito os <a href="/politicas/termos" target="_blank">termos de uso</a> e a <a href="/politicas/privacidade" target="_blank">política de privacidade</a>.</span></label><% if (erros.aceite) { %><p class="erro"><%= erros.aceite %></p><% } %>
+<label class="marcar"><input type="checkbox" name="novidades"<% if (dados.novidades) { %> checked<% } %>> <span>Quero receber promoções, cupons e novidades por e-mail e WhatsApp. Posso cancelar quando quiser. <small>(opcional)</small></span></label>
+<button class="btn btn-forte btn-bloco">Criar conta</button></form>
+<p class="entre-links"><a href="/conta/entrar">Já tenho conta</a></p></section>
+<%- include('../../parciais/rodape') %>

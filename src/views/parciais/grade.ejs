@@ -1,0 +1,6 @@
+<%# O convite no fim ocupa as colunas que sobrariam vazias em cada tamanho de tela (4, 3 ou 2 colunas). %>
+<% const sobra = n => (n - lista.length % n) % n; %>
+<div class="grade grade-fixa">
+  <% for (const p of lista) { %><%- include('card', { p }) %><% } %>
+  <% if (sobra(4) || sobra(3) || sobra(2)) { %><a class="convite g4-<%= sobra(4) %> g3-<%= sobra(3) %> g2-<%= sobra(2) %>" href="<%= convite.url %>"><span><%= convite.texto %></span><%- icone('chevron-right') %></a><% } %>
+</div>

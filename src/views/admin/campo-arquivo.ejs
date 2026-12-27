@@ -1,0 +1,2 @@
+<div class="campo c6"><label for="a-<%= nome %>"><%= rotulo %></label><% if (locals.atual) { %><img class="previa" src="<%= atual %>" alt="Imagem atual"><% } %>
+<input id="a-<%= nome %>" type="file" name="<%= nome %>" accept="image/jpeg,image/png,image/webp"<% if (locals.multiplo) { %> multiple<% } %><% if (locals.obrigatorio) { %> required<% } %> aria-describedby="a-<%= nome %>-info"><p id="a-<%= nome %>-info" class="<%= erros[nome] ? 'erro' : 'dica' %>"><%= erros[nome] || dica %></p></div>

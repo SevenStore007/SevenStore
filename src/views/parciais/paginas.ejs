@@ -1,0 +1,7 @@
+<% if (paginas > 1) { %>
+<nav class="paginas" aria-label="Páginas">
+  <% if (pagina > 1) { %><a class="btn" href="<%= comPagina(query, pagina - 1) %>" rel="prev"><%- icone('chevron-left') %>Anterior</a><% } %>
+  <span>Página <%= pagina %> de <%= paginas %></span>
+  <% if (pagina < paginas) { %><a class="btn" href="<%= comPagina(query, pagina + 1) %>" rel="next">Próxima<%- icone('chevron-right') %></a><% } %>
+</nav>
+<% } %>

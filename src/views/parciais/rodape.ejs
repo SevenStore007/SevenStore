@@ -1,0 +1,52 @@
+</main>
+<footer class="rodape">
+  <section class="novidades" aria-labelledby="novidades-titulo">
+    <div class="largura">
+      <div class="marca">
+        <a href="/"><img src="/img/logo-footer.png" width="600" height="105" alt="Seven Store" loading="lazy"></a>
+        <p class="social">
+          <a href="<%= cfg.instagram || '/contato' %>" <% if (cfg.instagram) { %>target="_blank" rel="noopener"<% } %> aria-label="Instagram"><%- icone('instagram') %></a>
+          <a href="<%= cfg.tiktok || '/contato' %>" <% if (cfg.tiktok) { %>target="_blank" rel="noopener"<% } %> aria-label="TikTok"><%- icone('tiktok') %></a>
+          <a href="<%= zap('Olá! Vim pelo site da Seven Store.') %>" <% if (cfg.whatsapp) { %>target="_blank" rel="noopener"<% } %> aria-label="WhatsApp"><%- icone('whatsapp') %></a>
+          <a href="<%= cfg.email ? `mailto:${cfg.email}` : '/contato' %>" aria-label="E-mail"><%- icone('envelope') %></a>
+        </p>
+      </div>
+      <form action="/novidades" method="post" data-novidades>
+        <h2 id="novidades-titulo">Fique por dentro</h2>
+        <p>Receba lançamentos e promoções antes de todo mundo.</p>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <p class="isca" aria-hidden="true"><label>Não preencha <input name="site" tabindex="-1" autocomplete="off"></label></p>
+        <div class="novidades-campos">
+          <input name="nome" placeholder="Seu nome" aria-label="Nome" autocomplete="name" maxlength="120" required>
+          <input name="whatsapp" type="tel" placeholder="Seu WhatsApp" aria-label="WhatsApp com DDD" autocomplete="tel" maxlength="20">
+          <input name="email" type="email" placeholder="Seu melhor e-mail" aria-label="E-mail" autocomplete="email" maxlength="190" required>
+          <button><%- icone('paper-plane') %>Cadastrar</button>
+        </div>
+        <label class="marcar"><input type="checkbox" name="consentimento" required> <span>Autorizo o envio de novidades por e-mail e WhatsApp. Posso cancelar quando quiser. <a href="/politicas/privacidade">Política de privacidade</a></span></label>
+        <p class="resposta" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+  <div class="colunas largura">
+    <nav aria-label="Departamentos"><h2>Departamentos</h2><a href="/">Início</a><a href="/produtos">Todos os Produtos</a><a href="/contato">Contato</a><a href="/avaliacoes">Avaliações</a><% if (cfg.pontos_ativo) { %><a href="/pontos">Pontos</a><% } %></nav>
+    <nav aria-label="Políticas"><h2>Políticas</h2><a href="/politicas/termos">Termos de uso</a><a href="/politicas/privacidade">Privacidade</a><a href="/politicas/frete">Frete</a><a href="/politicas/trocas-e-devolucoes">Trocas e devoluções</a></nav>
+    <address><h2>Entre em contato</h2>
+      <p><%- icone('whatsapp') %><% if (cfg.whatsapp) { %><a href="<%= zap() %>" target="_blank" rel="noopener"><%= telefone(cfg.whatsapp) %></a><% } else { %>WhatsApp: a preencher<% } %></p>
+      <p><%- icone('envelope') %><% if (cfg.email) { %><a href="mailto:<%= cfg.email %>"><%= cfg.email %></a><% } else { %>E-mail: a preencher<% } %></p>
+      <p><%- icone('location-dot') %><%= cfg.endereco || 'Endereço da loja: a preencher' %></p>
+    </address>
+    <div><h2>Formas de pagamento</h2>
+      <ul class="pagamentos">
+        <li><%- icone('pix') %>Pix</li>
+        <li class="so-icone"><%- icone('cc-visa') %><span class="oculto">Visa</span></li>
+        <li class="so-icone"><%- icone('cc-mastercard') %><span class="oculto">Mastercard</span></li>
+        <li><svg class="ic bandeira" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-width="4"><path stroke="#f5b800" d="M8.700 4.700a8 8 0 0 1 10.600 4.200"/><path stroke="#0098d8" d="M19.300 15.200a8 8 0 0 1-10.600 4.100"/><path stroke="#e0301e" d="M5.800 17a8 8 0 0 1 0-10"/></g></svg>Elo</li>
+        <li><svg class="ic bandeira" viewBox="0 0 24 24" aria-hidden="true"><rect y="4" width="24" height="16" rx="3" fill="#b3131b"/><path fill="#fff" d="M7 8h2v3h6V8h2v8h-2v-3H9v3H7z"/></svg>Hipercard</li>
+      </ul>
+    </div>
+  </div>
+  <div class="direitos largura"><p>© <%= new Date().getFullYear() %> <%= cfg.razao_social || 'Seven Store' %>. CNPJ: <%= cfg.cnpj || 'a preencher' %>. Todos os direitos reservados.</p><p class="feito-por">Site feito pela <b>NEX<i>7</i> STEP</b></p></div>
+</footer>
+<a class="zap-flutuante" href="<%= zap('Olá! Vim pelo site da Seven Store.') %>" <% if (cfg.whatsapp) { %>target="_blank" rel="noopener"<% } %> aria-label="Falar com a loja pelo WhatsApp"><%- icone('whatsapp') %></a>
+</body>
+</html>

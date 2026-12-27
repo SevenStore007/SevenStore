@@ -1,0 +1,48 @@
+<%- include('../parciais/topo') %>
+<% if (itens.length) { %><%- include('../parciais/passos', { passo: 0 }) %><% } %>
+<h1>Carrinho</h1>
+<% for (const a of avisos) { %><p class="aviso aviso-erro" role="alert"><%- icone('circle-info') %><%= a %></p><% } %>
+<% if (!itens.length) { %>
+<section class="vazio"><p>Seu carrinho está vazio.</p><p><a class="btn btn-forte" href="/produtos">Ver produtos</a></p></section>
+<% } else { %>
+<div class="duas-colunas">
+  <section aria-label="Itens do carrinho">
+    <ul class="itens">
+      <% for (const i of itens) { %>
+      <li>
+        <a class="item-foto" href="/produto/<%= i.slug %>" tabindex="-1" aria-hidden="true"><% if (i.imagem) { %><img src="<%= urlImagem(i.imagem, 480) %>" alt="" width="96" height="120"><% } else { %><%- include('../parciais/sem-foto') %><% } %></a>
+        <div class="item-info"><a href="/produto/<%= i.slug %>"><b><%= i.nome %></b></a><p>Tamanho <%= i.tamanho %>, <%= i.cor %></p><p><%= brl(i.preco_final) %> cada<% if (i.preco_final < i.preco) { %> <s><%= brl(i.preco) %></s><% } %></p></div>
+        <form class="passo" action="/carrinho/quantidade" method="post" data-auto>
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="variacao_id" value="<%= i.variacao_id %>">
+          <button type="button" data-passo="-1" aria-label="Diminuir quantidade de <%= i.nome %>"><%- icone('minus') %></button><input name="quantidade" value="<%= i.quantidade %>" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" data-max="<%= Math.min(i.estoque, max) %>" aria-label="Quantidade de <%= i.nome %>"><button type="button" data-passo="1" aria-label="Aumentar quantidade de <%= i.nome %>"><%- icone('plus') %></button>
+          <noscript><button>OK</button></noscript>
+        </form>
+        <b class="item-total"><%= brl(i.preco_final * i.quantidade) %></b>
+        <form action="/carrinho/remover" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="variacao_id" value="<%= i.variacao_id %>"><button class="remover" aria-label="Remover <%= i.nome %>, tamanho <%= i.tamanho %>"><%- icone('trash') %><span>Remover</span></button></form>
+      </li>
+      <% } %>
+    </ul>
+    <a class="continuar" href="/produtos"><%- icone('chevron-left') %>Continuar comprando</a>
+  </section>
+  <aside class="resumo">
+    <h2>Resumo</h2>
+    <form class="linha-cep" action="/carrinho/frete" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label for="cep">Frete</label><input id="cep" name="cep" value="<%= cep.replace(/^(\d{5})/, '$1-') %>" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="Seu CEP" required><button class="btn"><%- icone('truck-fast') %>Calcular</button></form>
+    <% if (cep && !opcoes.length) { %><p class="erro">Ainda não há envio cadastrado para esse CEP. Fale com a loja.</p><% } %>
+    <% if (opcoes.length) { %>
+    <form action="/carrinho/frete" method="post" data-auto><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <fieldset class="fretes-escolha"><legend class="oculto">Meio de envio</legend>
+      <% for (const o of opcoes) { %><label><input type="radio" name="frete" value="<%= o.id %>"<% if (frete.id === o.id) { %> checked<% } %>><span><%= o.nome %><small><%= o.prazo %></small></span><b class="<%= o.valor ? '' : 'gratis' %>"><%= o.valor ? brl(o.valor) : 'Grátis' %></b></label><% } %>
+      </fieldset><noscript><button class="btn">Usar este envio</button></noscript></form>
+    <% } %>
+    <form class="linha-cep" action="/carrinho/cupom" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label for="cupom">Cupom</label><% if (cupom) { %><p class="cupom-ativo"><%- icone('ticket') %><b><%= cupom.codigo %></b></p><input type="hidden" name="codigo" value=""><button class="btn">Retirar</button><% } else { %><input id="cupom" name="codigo" maxlength="30" placeholder="Código" autocomplete="off" required><button class="btn"><%- icone('ticket') %>Aplicar</button><% } %></form>
+    <% if (faltaFrete !== null) { %><div class="meta-frete"><p><%- icone('truck-fast') %><% if (faltaFrete) { %><span>Faltam <b><%= brl(faltaFrete) %></b> para o frete grátis</span><% } else { %><b class="gratis">Você ganhou frete grátis</b><% } %></p><progress max="<%= cfg.frete_gratis_acima %>" value="<%= cfg.frete_gratis_acima - faltaFrete %>" aria-label="Progresso para o frete grátis"></progress></div><% } %>
+    <%- include('../parciais/totais', { mostrarPontos: true }) %>
+    <% if (cfg.pix_percentual > 0) { %><p class="total-pix"><%- icone('pix') %><span><b><%= brl(totalPix) %></b> pagando com Pix</span></p><% } %>
+    <a class="btn btn-forte btn-bloco" href="/checkout"><%- icone('lock') %>Finalizar compra</a>
+    <a class="btn btn-zap btn-bloco" href="<%= zap(`Quero comprar:\n${itens.map(i => `${i.quantidade}x ${i.nome}, tamanho ${i.tamanho}, ${i.cor}`).join('\n')}`) %>" <% if (cfg.whatsapp) { %>target="_blank" rel="noopener"<% } %>><%- icone('whatsapp') %>Fechar pelo WhatsApp</a>
+  </aside>
+</div>
+<% } %>
+<%- include('../parciais/rodape') %>

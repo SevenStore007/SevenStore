@@ -1,0 +1,44 @@
+{
+  "name": "seven-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loja virtual e painel administrativo da Seven Store",
+  "type": "module",
+  "engines": {
+    "node": "22.x || 24.x"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "preparar": "node scripts/preparar.js",
+    "preparar:producao": "node scripts/preparar-producao.js",
+    "db:migrar": "node scripts/migrar.js",
+    "db:exemplos": "node scripts/exemplos.js",
+    "admin:criar": "node scripts/criar-admin.js",
+    "backup": "sh scripts/backup.sh",
+    "test": "node --test --test-concurrency=1 --test-force-exit \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.8",
+    "argon2": "^0.45.3",
+    "compression": "^1.8.2",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0",
+    "nodemailer": "^11.2.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^6.0.0",
+    "@fontsource/unifrakturmaguntia": "^6.0.0",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "supertest": "^7.3.2"
+  }
+}

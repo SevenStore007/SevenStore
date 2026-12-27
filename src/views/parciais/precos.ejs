@@ -1,0 +1,7 @@
+<% const fim = p.preco_final; %>
+<div class="precos">
+  <% if (fim < p.preco) { %><s><span class="oculto">De </span><%= brl(p.preco) %></s><% } %>
+  <strong><% if (fim < p.preco) { %><span class="oculto">Por </span><% } %><%= brl(fim) %></strong>
+  <% if (cfg.pix_percentual > 0) { %><span class="no-pix"><b><%= brl(precoPix(fim, cfg.pix_percentual)) %></b> com Pix</span><% } %>
+  <% if (cfg.parcelas > 1) { %><small><%= cfg.parcelas %>x de <%= brl(parcela(fim, cfg.parcelas)) %> sem juros</small><% } %>
+</div>

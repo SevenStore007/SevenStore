@@ -1,0 +1,8 @@
+<%- include('../topo') %>
+<% const campo = c => include('../../parciais/campo', { campo: c }); %>
+<p class="volta"><a href="/admin/funcionarios"><%- icone('chevron-left') %>Funcionários</a></p><h1><%= titulo %></h1><%- include('../../parciais/mensagem') %>
+<form class="cartao estreito" action="/admin/funcionarios/<%= atual ? atual.id : 'novo' %>" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><div class="campos">
+<%- campo({ nome: 'nome', rotulo: 'Nome completo', classe: 'c6', attrs: { maxlength: 120 } }) %><%- campo({ nome: 'email', rotulo: 'E-mail', tipo: 'email', dica: 'Usado para entrar no painel.', classe: 'c3' }) %><%- campo({ nome: 'telefone', rotulo: 'Telefone', tipo: 'tel', obrigatorio: false, valor: telefone(dados.telefone), classe: 'c3' }) %>
+<%- campo({ nome: 'cargo', rotulo: 'Cargo', obrigatorio: false, classe: 'c2' }) %><%- campo({ nome: 'admissao', rotulo: 'Data de admissão', tipo: 'date', obrigatorio: false, classe: 'c2' }) %><%- campo({ nome: 'perfil_id', rotulo: 'Perfil', tipo: 'select', vazio: 'Escolha', opcoes: perfis.map(p => [p.id, p.nome]), classe: 'c2' }) %></div>
+<% if (!atual) { %><p class="dica">A pessoa recebe um link para criar a própria senha. Ninguém mais fica sabendo dela.</p><% } %><p class="botoes"><button class="btn btn-forte">Salvar</button><a class="btn" href="/admin/funcionarios">Cancelar</a></p></form>
+<%- include('../rodape') %>

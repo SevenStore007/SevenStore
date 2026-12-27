@@ -1,0 +1,19 @@
+<%- include('../topo') %>
+<div class="titulo"><h1>Produtos</h1><% if (pode('produtos.editar')) { %><a class="btn btn-forte" href="/admin/produtos/novo"><%- icone('plus') %>Novo produto</a><% } %></div>
+<form class="filtros"><%- include('../busca', { exemplo: 'Nome do produto' }) %>
+<label>Categoria <select name="categoria"><option value="">Todas</option><% for (const c of categorias) { %><option value="<%= c.id %>"<% if (c.id === categoria) { %> selected<% } %>><%= c.nome %></option><% } %></select></label>
+<label>Situação <select name="situacao"><% for (const [v, n] of [['', 'Todas'], ['ativos', 'Visíveis'], ['ocultos', 'Ocultos'], ['sem-estoque', 'Sem estoque']]) { %><option value="<%= v %>"<% if (v === situacao) { %> selected<% } %>><%= n %></option><% } %></select></label>
+<button class="btn">Filtrar</button></form>
+<p class="suave"><%= total === 1 ? '1 produto' : `${total} produtos` %></p>
+<% if (produtos.length) { %>
+<div class="cartao rolagem"><table class="tabela cartoes"><thead><tr><th>Produto</th><th>Categoria</th><th class="num">Preço</th><th class="num">Estoque</th><th class="num">Vendidos</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead><tbody>
+<% for (const p of produtos) { %><tr>
+<td data-titulo="Produto"><a class="com-foto" href="/admin/produtos/<%= p.id %>"><% if (p.imagem) { %><img src="<%= urlImagem(p.imagem, 480) %>" alt="" width="46" height="46" loading="lazy"><% } else { %><span class="falta-foto"><%- icone('image') %></span><% } %><span><strong><%= p.nome %></strong><small><%= [p.lancamento && 'Lançamento', p.destaque && 'Destaque', p.promocao && 'Promoção'].filter(Boolean).join(', ') %></small></span></a></td>
+<td data-titulo="Categoria"><%= p.categoria %></td><td class="num" data-titulo="Preço"><% if (p.preco_final < p.preco) { %><s class="suave"><%= brl(p.preco) %></s> <% } %><%= brl(p.preco_final) %></td>
+<td class="num" data-titulo="Estoque"><%= p.estoque %></td><td class="num" data-titulo="Vendidos"><%= p.vendidos %></td><td data-titulo="Situação"><span class="status <%= p.ativo ? 'status-entregue' : '' %>"><%= p.ativo ? 'Visível' : 'Oculto' %></span><% if (p.fora_de_estoque) { %> <span class="status alerta">Fora de estoque</span><% } %></td>
+<td class="acoes"><% if (p.ativo) { %><a class="so-icone" href="/produto/<%= p.slug %>" target="_blank" rel="noopener" title="Ver no site" aria-label="Ver <%= p.nome %> no site"><%- icone('arrow-up-right-from-square') %></a><% } %>
+<% if (pode('produtos.editar')) { %><a class="so-icone" href="/admin/produtos/<%= p.id %>" title="Editar" aria-label="Editar <%= p.nome %>"><%- icone('pen') %></a>
+<% for (const [acao, i, nome, confirmar] of [['duplicar', 'copy', 'Duplicar'], ['disponibilidade', p.fora_de_estoque ? 'box' : 'ban', p.fora_de_estoque ? 'Voltar a vender' : 'Marcar como fora de estoque'], ['visibilidade', p.ativo ? 'eye-slash' : 'eye', p.ativo ? 'Ocultar' : 'Mostrar no site'], ['excluir', 'trash', 'Excluir', `Excluir “${p.nome}”? O produto sai do site e do painel.`]]) { %><form action="/admin/produtos/<%= p.id %>/<%= acao %>" method="post"<% if (confirmar) { %> data-confirmar="<%= confirmar %>"<% } %>><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="so-icone <%= confirmar ? 'perigo' : '' %>" title="<%= nome %>" aria-label="<%= nome %>: <%= p.nome %>"><%- icone(i) %></button></form><% } %><% } %></td></tr><% } %>
+</tbody></table></div><%- include('../../parciais/paginas') %>
+<% } else { %><p class="cartao vazio">Nenhum produto encontrado.</p><% } %>
+<%- include('../rodape') %>

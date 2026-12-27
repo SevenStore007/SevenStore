@@ -1,0 +1,9 @@
+<% const obrigatorio = !locals.enderecoOpcional; %>
+<%- include('campo', { campo: { nome: 'cep', rotulo: 'CEP', obrigatorio, valor: String(dados.cep || '').replace(/^(\d{5})(\d{3})$/, '$1-$2'), classe: 'c2', attrs: { inputmode: 'numeric', autocomplete: 'postal-code', maxlength: 9, 'data-cep': '' } } }) %>
+<p class="dica recado-cep c6" data-cep-recado aria-live="polite"></p>
+<%- include('campo', { campo: { nome: 'rua', rotulo: 'Rua', obrigatorio, classe: 'c4', attrs: { autocomplete: 'address-line1', maxlength: 160 } } }) %>
+<%- include('campo', { campo: { nome: 'numero', rotulo: 'Número', obrigatorio, classe: 'c2', attrs: { maxlength: 20 } } }) %>
+<%- include('campo', { campo: { nome: 'complemento', rotulo: 'Complemento', obrigatorio: false, classe: 'c4', attrs: { autocomplete: 'address-line2', maxlength: 80 } } }) %>
+<%- include('campo', { campo: { nome: 'bairro', rotulo: 'Bairro', obrigatorio, classe: 'c2', attrs: { autocomplete: 'address-level3', maxlength: 100 } } }) %>
+<%- include('campo', { campo: { nome: 'cidade', rotulo: 'Cidade', obrigatorio, classe: 'c3', attrs: { autocomplete: 'address-level2', maxlength: 100 } } }) %>
+<%- include('campo', { campo: { nome: 'uf', rotulo: 'UF', obrigatorio, tipo: 'select', opcoes: UFS, vazio: '', classe: 'c1', attrs: { autocomplete: 'address-level1' } } }) %>

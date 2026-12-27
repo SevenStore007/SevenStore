@@ -1,0 +1,12 @@
+# O Caddy obtém e renova o certificado HTTPS sozinho.
+{$DOMINIO} {
+	encode zstd gzip
+	request_body {
+		max_size 45MB
+	}
+	reverse_proxy app:3000
+}
+
+www.{$DOMINIO} {
+	redir https://{$DOMINIO}{uri} permanent
+}

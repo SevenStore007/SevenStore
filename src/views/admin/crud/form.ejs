@@ -1,0 +1,13 @@
+<%- include('../topo') %>
+<p class="volta"><a href="<%= base %>"><%- icone('chevron-left') %><%= r.titulo %></a></p>
+<h1><%= titulo %></h1>
+<%- include('../../parciais/mensagem') %>
+<form class="cartao estreito" action="<%= base %>/<%= atual ? atual.id : 'novo' %>" method="post"<% if (r.arquivos) { %> enctype="multipart/form-data"<% } %>>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="campos">
+<% for (const a of r.arquivos || []) { %><%- include('../campo-arquivo', { ...a, obrigatorio: a.obrigatorio && !atual, atual: atual?.[a.nome] && urlImagem(atual[a.nome], a.tipo === 'banner' ? 960 : 480) }) %><% } %>
+<% for (const c of campos) { %><% if (c.tipo === 'marcar') { %><%- include('../campo-marcar', c) %><% } else { %><%- include('../../parciais/campo', { campo: { ...c, valor: c.valor ?? '', classe: c.classe || 'c6' } }) %><% } %><% } %>
+</div>
+<p class="botoes"><button class="btn btn-forte">Salvar</button><a class="btn" href="<%= base %>">Cancelar</a></p>
+</form>
+<%- include('../rodape') %>

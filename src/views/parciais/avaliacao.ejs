@@ -1,0 +1,6 @@
+<article class="avaliacao">
+  <%- include('estrelas', { nota: a.nota }) %>
+  <p class="avaliacao-texto"><%= a.texto %></p>
+  <p class="avaliacao-autor"><b><%= a.autor %></b>, compra verificada em <%= data(a.criado_em) %><% if (locals.comProduto) { %>. Produto: <% if (a.produto_no_ar) { %><a href="/produto/<%= a.slug %>"><%= a.produto %></a><% } else { %><%= a.produto %><% } } %></p>
+  <% if (a.resposta) { %><p class="avaliacao-resposta"><b>Resposta da Seven Store</b><br><%= a.resposta %></p><% } %>
+</article>

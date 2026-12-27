@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title><%= titulo %> | Painel Seven Store</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="stylesheet" href="<%= asset('css/base.css') %>">
+<link rel="stylesheet" href="<%= asset('css/admin.css') %>">
+<script src="<%= asset('js/admin.js') %>" defer></script>
+</head>
+<body class="acesso">
+<main id="conteudo" class="cartao">
+<img class="logo-acesso" src="/img/logo-header.png" width="600" height="118" alt="Seven Store">
+<h1><%= titulo %></h1>
+<% if (locals.aviso) { %><p class="aviso aviso-<%= aviso.tipo %>" role="status"><%= aviso.texto %></p><% } %>
+<%- include('../../parciais/mensagem') %>

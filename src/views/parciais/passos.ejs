@@ -1,0 +1,1 @@
+<ol class="passos" aria-label="Etapas da compra"><% ['Carrinho', 'Entrega e pagamento', 'Pedido feito'].forEach((nome, i) => { %><li<% if (i === passo) { %> aria-current="step"<% } %><% if (i < passo) { %> class="feito"<% } %>><span><% if (i < passo) { %><%- icone('check') %><% } else { %><%= i + 1 %><% } %></span><%= nome %></li><% }) %></ol>

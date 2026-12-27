@@ -1,0 +1,11 @@
+<%- include('topo') %>
+<p>O painel exige um código do celular além da senha. Você só configura uma vez.</p>
+<ol class="passos">
+  <li>Instale um aplicativo autenticador no celular, como Google Authenticator ou Microsoft Authenticator.</li>
+  <li>Abra o aplicativo e leia o QR code.<img class="qr" src="<%= qr %>" width="200" height="200" alt="QR code para o aplicativo autenticador"><small>Não consegue ler? Digite esta chave: <code><%= segredo %></code></small></li>
+  <li>Digite aqui o código de 6 números que aparecer.</li>
+</ol>
+<form action="/admin/configurar-verificacao" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<%- include('../../parciais/campo', { campo: { nome: 'codigo', rotulo: 'Código', attrs: { autocomplete: 'one-time-code', inputmode: 'numeric', maxlength: 7 } } }) %>
+<button class="btn btn-forte btn-bloco">Ativar e entrar</button></form>
+<%- include('../rodape') %>

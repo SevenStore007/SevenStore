@@ -1,0 +1,4 @@
+<%- include('topo', { caminho: '', pendentes: {}, aviso: null }) %>
+<section class="cartao vazio"><%- icone('triangle-exclamation') %><h1><%= titulo %></h1><p><%= mensagem %></p>
+<p class="botoes"><button class="btn" type="button" data-voltar>Voltar</button><a class="btn btn-forte" href="/admin">Visão geral</a></p></section>
+<%- include('rodape') %>

@@ -1,0 +1,8 @@
+<%- include('../../parciais/topo') %>
+<section class="painel estreito"><h1>Criar nova senha</h1><%- include('../../parciais/mensagem') %>
+<% if (!valido) { %><p>Esse link venceu ou já foi usado.</p><p><a class="btn btn-forte" href="/conta/esqueci">Pedir um novo link</a></p>
+<% } else { %><form action="/conta/redefinir" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="token" value="<%= dados.token %>">
+<%- include('../../parciais/campo', { campo: { nome: 'senha', rotulo: 'Nova senha', tipo: 'password', dica: 'Pelo menos 10 caracteres.', attrs: { autocomplete: 'new-password', minlength: 10, maxlength: 128 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'confirmar', rotulo: 'Repita a senha', tipo: 'password', attrs: { autocomplete: 'new-password', maxlength: 128 } } }) %>
+<button class="btn btn-forte btn-bloco">Salvar senha</button></form><% } %></section>
+<%- include('../../parciais/rodape') %>

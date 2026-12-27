@@ -1,0 +1,10 @@
+<%- include('topo') %>
+<h1>Avisos de reposição</h1>
+<p class="suave">Quem pediu “me avise quando chegar” na página de um produto fora de estoque. Quando a peça volta, o e-mail sai sozinho em até um minuto. No WhatsApp, o painel prepara a conversa e a equipe envia.</p>
+<h2>Conversas para enviar</h2>
+<% if (conversas.length) { %><div class="cartao rolagem"><table class="tabela cartoes"><thead><tr><th>Nome</th><th>Peça</th><th>Chegou em</th><th>Situação</th><th><span class="oculto">Ações</span></th></tr></thead><tbody><% for (const a of conversas) { %><tr><td data-titulo="Nome"><strong><%= a.nome %></strong></td><td data-titulo="Peça"><%= [a.produto, a.tamanho, a.cor].filter(Boolean).join(', ') %></td><td data-titulo="Chegou em"><%= dataHora(a.chegou_em) %></td><td data-titulo="Situação" data-situacao><%= a.conversa_em ? `Aberta em ${dataHora(a.conversa_em)}` : 'Falta enviar' %></td><td class="acoes"><form action="/admin/reposicao/<%= a.id %>" method="post" data-conversa><input type="hidden" name="_csrf" value="<%= csrf %>"><a class="btn btn-p btn-zap" href="<%= a.url %>" target="_blank" rel="noopener noreferrer"><%- icone('whatsapp') %>Abrir conversa</a><noscript><button class="btn btn-p">Marcar</button></noscript></form></td></tr><% } %></tbody></table></div>
+<% } else { %><p class="cartao vazio">Nenhuma conversa para enviar.</p><% } %>
+<h2>Esperando chegar</h2>
+<% if (esperando.length) { %><div class="cartao rolagem"><table class="tabela cartoes"><thead><tr><th>Produto</th><th>Tamanho e cor</th><th class="num">Pessoas</th><th>Desde</th></tr></thead><tbody><% for (const e of esperando) { %><tr><td data-titulo="Produto"><a href="/admin/produtos/<%= e.id %>"><strong><%= e.nome %></strong></a></td><td data-titulo="Tamanho e cor"><%= e.tamanho ? `${e.tamanho}, ${e.cor}` : 'Qualquer um' %></td><td class="num" data-titulo="Pessoas"><%= e.pessoas %></td><td data-titulo="Desde"><%= data(e.desde) %></td></tr><% } %></tbody></table></div>
+<% } else { %><p class="cartao vazio">Ninguém esperando.</p><% } %>
+<%- include('rodape') %>

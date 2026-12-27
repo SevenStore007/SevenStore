@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= titulo ? `${titulo} | Seven Store` : 'Seven Store | Streetwear e hip hop' %></title>
+<% if (locals.descricao) { %><meta name="description" content="<%= descricao %>"><% } %>
+<% if (locals.semIndexar) { %><meta name="robots" content="noindex"><% } else { %><link rel="canonical" href="<%= urlCanonica %>"><% } %>
+<meta property="og:site_name" content="Seven Store">
+<meta property="og:type" content="<%= locals.dadosEstruturados ? 'product' : 'website' %>">
+<meta property="og:url" content="<%= urlCanonica %>">
+<% if (locals.descricao) { %><meta property="og:description" content="<%= descricao %>"><% } %>
+<meta property="og:title" content="<%= titulo || 'Seven Store' %>">
+<meta property="og:image" content="<%= urlSite %><%= locals.imagemSocial || '/img/logo-quadrada.jpg' %>">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="/img/icone.png" type="image/png"><link rel="apple-touch-icon" href="/img/icone.png">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/unifrakturmaguntia-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="<%= asset('css/base.css') %>">
+<link rel="stylesheet" href="<%= asset('css/loja.css') %>">
+<script src="<%= asset('js/cep.js') %>" defer></script>
+<script src="<%= asset('js/loja.js') %>" defer></script>
+<% if (locals.dadosEstruturados) { %><script type="application/ld+json"><%- jsonLd(dadosEstruturados) %></script>
+<% } %></head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<% if (vantagens.length) { %><ul class="faixa" aria-label="Vantagens da loja"><% for (const v of vantagens) { %><li><%- icone(v.icone) %><%= v.texto %></li><% } %></ul><% } %>
+<header class="topo">
+  <div class="topo-linha largura">
+    <a class="logo" href="/"><img src="/img/logo-header.png" width="600" height="118" alt="Seven Store, página inicial"></a>
+    <form class="busca" role="search" action="/busca">
+      <input name="q" type="search" value="<%= busca %>" placeholder="O que você procura?" aria-label="Buscar produtos" maxlength="80" required>
+      <button aria-label="Buscar"><%- icone('magnifying-glass') %></button>
+    </form>
+    <a class="acao" href="<%= avisosNovos ? '/conta/avisos' : '/conta' %>"<% if (avisosNovos) { %> aria-label="Minha conta, <%= avisosNovos %> <%= avisosNovos === 1 ? 'aviso novo' : 'avisos novos' %>"<% } %>><%- icone('user') %><span><%= logado ? 'Minha conta' : 'Entrar' %></span><% if (avisosNovos) { %><b><%= avisosNovos %></b><% } %></a>
+    <a class="acao" href="/carrinho" aria-label="Carrinho, <%= qtdCarrinho %> <%= qtdCarrinho === 1 ? 'item' : 'itens' %>"><%- icone('bag-shopping') %><span>Carrinho</span><b data-qtd-carrinho><%= qtdCarrinho %></b></a>
+  </div>
+  <div class="barra largura">
+    <details class="produtos" data-menu>
+      <summary><%- icone('bars') %>Produtos</summary>
+      <nav class="menu" aria-label="Categorias">
+        <% for (const c of menu) { %>
+          <% if (c.itens.length) { %>
+          <details name="categoria">
+            <summary><%= c.nome %><%- icone('chevron-right') %></summary>
+            <div>
+              <% for (const i of c.itens) { %><a href="<%= i.url %>"><%= i.nome %></a><% } %>
+              <a class="ver-tudo" href="<%= c.url %>"><%= c.texto_ver_todos || `Ver tudo em ${c.nome}` %></a>
+            </div>
+          </details>
+          <% } else { %><a href="<%= c.url %>"><%= c.nome %><%- icone('chevron-right') %></a><% } %>
+        <% } %>
+        <a href="/produtos">Todos os produtos<%- icone('chevron-right') %></a>
+      </nav>
+    </details>
+    <nav class="atalhos" aria-label="Principal">
+      <% for (const [url, nome] of [['/lancamentos', 'Lançamentos'], ['/mais-vendidos', 'Mais Vendidos'], ['/promocoes', 'Promoções'], ...(cfg.pontos_ativo ? [['/pontos', 'Pontos']] : []), ['/contato', 'Contato'], ['/politicas/trocas-e-devolucoes', 'Trocas e Devoluções']]) { %>
+      <a href="<%= url %>"<% if (caminho === url) { %> aria-current="page"<% } %>><%= nome %></a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main id="conteudo"<% if (!locals.larga) { %> class="largura"<% } %> tabindex="-1">
+<div class="avisos<%= locals.larga ? ' largura' : '' %>" aria-live="polite" data-avisos><% if (aviso) { %><p class="aviso aviso-<%= aviso.tipo %>"><%- icone(aviso.tipo === 'erro' ? 'triangle-exclamation' : 'circle-check') %><%= aviso.texto %></p><% } %></div>

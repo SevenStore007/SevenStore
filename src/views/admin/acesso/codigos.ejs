@@ -1,0 +1,5 @@
+<%- include('topo') %>
+<p>A verificação está ativa. Se você perder o celular, cada código abaixo serve para entrar uma vez. <strong>Eles não aparecem de novo:</strong> anote ou imprima agora.</p>
+<ul class="codigos"><% for (const c of codigos) { %><li><code><%= c %></code></li><% } %></ul>
+<p class="botoes"><button class="btn" type="button" data-imprimir>Imprimir</button><a class="btn btn-forte" href="/admin">Já guardei, ir para o painel</a></p>
+<%- include('../rodape') %>

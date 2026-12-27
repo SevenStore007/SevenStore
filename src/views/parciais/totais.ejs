@@ -1,0 +1,8 @@
+<dl class="totais">
+  <div><dt>Produtos</dt><dd><%= brl(totais.subtotal) %></dd></div>
+  <% if (totais.desconto_cupom) { %><div class="desconto"><dt>Cupom <%= cupom.codigo %></dt><dd>− <%= brl(totais.desconto_cupom) %></dd></div><% } %>
+  <% if (totais.desconto_pix) { %><div class="desconto"><dt>Desconto no Pix</dt><dd>− <%= brl(totais.desconto_pix) %></dd></div><% } %>
+  <div><dt>Frete</dt><dd><%= frete ? (frete.valor ? brl(frete.valor) : 'Grátis') : 'informe o CEP' %></dd></div>
+  <div class="total"><dt>Total</dt><dd><%= brl(totais.total) %></dd></div>
+</dl>
+<% if (locals.mostrarPontos) { const n = pontosDe(totais.total - (frete?.valor || 0)); if (n) { %><p class="ganha-pontos"><%- icone('coins') %><span><% if (logado) { %>Você ganha <b><%= n %> <%= n === 1 ? 'ponto' : 'pontos' %></b> com esta compra<% } else { %><a href="/conta/entrar?voltar=/checkout">Entre na sua conta</a> para ganhar <b><%= n %> <%= n === 1 ? 'ponto' : 'pontos' %></b><% } %></span></p><% } } %>

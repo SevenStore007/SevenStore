@@ -1,0 +1,18 @@
+<%- include('../topo') %>
+<p class="volta"><a href="/admin/novidades"><%- icone('chevron-left') %>Novidades</a></p>
+<h1>Nova mensagem</h1>
+<p class="suave">Vai para quem autorizou: <b><%= publico.email %></b> por e-mail e <b><%= publico.whatsapp %></b> por WhatsApp.</p>
+<%- include('../../parciais/mensagem') %><% if (testado) { %><p class="aviso aviso-ok" role="status"><%- icone('circle-check') %><%= testado %></p><% } %>
+<form class="cartao estreito" action="/admin/novidades/nova" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="campos">
+<%- include('../../parciais/campo', { campo: { nome: 'assunto', rotulo: 'Assunto', classe: 'c6', dica: 'Por exemplo: Chegou o drop de inverno.', attrs: { maxlength: 120 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'mensagem', rotulo: 'Mensagem', tipo: 'textarea', classe: 'c6', dica: 'Escreva {nome} para colocar o primeiro nome da pessoa.', attrs: { rows: 7, maxlength: 2000 } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'cupom', rotulo: 'Cupom', tipo: 'select', obrigatorio: false, vazio: 'Sem cupom', opcoes: cupons.map(c => [c.codigo, `${c.codigo} (${c.tipo === 'percentual' ? `${c.valor}%` : brl(c.valor)})`]), dica: 'Só aparecem os cupons que estão valendo.', classe: 'c3' } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'link', rotulo: 'Botão leva para', obrigatorio: false, attrs: { list: 'enderecos', maxlength: 300, placeholder: '/promocoes' }, dica: 'Um caminho do site ou um endereço https://.', classe: 'c3' } }) %>
+<datalist id="enderecos"><% for (const s of sugestoes) { %><option value="<%= s.url %>"><%= s.nome %></option><% } %></datalist>
+</div>
+<fieldset class="opcoes"><legend>Enviar por</legend><label><input type="checkbox" name="por_email" value="1"<% if (dados.por_email) { %> checked<% } %>>E-mail</label><label><input type="checkbox" name="por_whatsapp" value="1"<% if (dados.por_whatsapp) { %> checked<% } %>>WhatsApp</label></fieldset>
+<% if (erros.por_email) { %><p class="erro"><%= erros.por_email %></p><% } %>
+<p class="dica">E-mail: sai sozinho, aos poucos. WhatsApp: o site prepara as conversas e a equipe aperta enviar em cada uma.</p>
+<p class="botoes"><button class="btn btn-forte" name="acao" value="enviar"><%- icone('paper-plane') %>Enviar</button><button class="btn" name="acao" value="teste">Mandar um teste para o meu e-mail</button></p></form>
+<%- include('../rodape') %>

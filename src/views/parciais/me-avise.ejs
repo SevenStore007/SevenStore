@@ -1,0 +1,14 @@
+<%# Aparece quando o produto, ou a combinação escolhida, está fora de estoque. %>
+<section class="caixa me-avise" id="me-avise" data-me-avise<% if (!esgotado) { %> hidden<% } %>>
+  <h2><%- icone('bell') %><span data-me-avise-titulo><%= esgotado ? 'Produto fora de estoque' : 'Essa combinação está fora de estoque' %></span></h2>
+  <details><summary class="btn btn-forte btn-bloco">Me avise quando houver reposição</summary>
+  <form action="/produto/<%= p.slug %>/avise-me" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="variacao_id" value="">
+    <p class="isca" aria-hidden="true"><label>Não preencha <input name="site" tabindex="-1" autocomplete="off"></label></p>
+    <p class="dica">Deixe o e-mail, o WhatsApp ou os dois. <span data-me-avise-peca></span></p>
+    <%- include('campo', { campo: { id: 'aviso-nome', nome: 'nome', rotulo: 'Nome', valor: contato.nome, attrs: { autocomplete: 'name', maxlength: 120 } }, erros: {} }) %>
+    <%- include('campo', { campo: { id: 'aviso-email', nome: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: false, valor: contato.email, attrs: { autocomplete: 'email', maxlength: 190 } }, erros: {} }) %>
+    <%- include('campo', { campo: { id: 'aviso-whatsapp', nome: 'whatsapp', rotulo: 'WhatsApp com DDD', tipo: 'tel', obrigatorio: false, valor: contato.telefone, attrs: { autocomplete: 'tel', maxlength: 20 } }, erros: {} }) %>
+    <button class="btn btn-forte btn-bloco">Quero ser avisado</button>
+    <p class="dica">Usamos o seu contato só para este aviso. <a href="/politicas/privacidade">Política de privacidade</a></p>
+  </form></details>
+</section>

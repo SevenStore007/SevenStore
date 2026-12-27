@@ -1,0 +1,7 @@
+<%- include('topo') %>
+<h1>Endereços do site</h1>
+<p class="suave">Use estes caminhos no campo “Ao clicar, abre” dos banners e das mensagens. A lista se atualiza quando você cadastra categorias, marcas e produtos.</p>
+<p class="aviso"><%- icone('circle-info') %><span>Escreva sempre com a barra na frente, sem acento, sem cedilha e sem espaço: <b>/lancamentos</b>, e não /lançamentos. Fora do site, coloque o endereço completo: <b><%= urlBase %>/lancamentos</b>.</span></p>
+<% for (const g of grupos) { %><section class="cartao"><h2><%= g.titulo %></h2><ul class="enderecos"><% for (const l of g.links) { %><li><span><b><%= l.nome %></b><code class="quebra"><%= l.url %></code></span><a class="so-icone" href="<%= l.url %>" target="_blank" rel="noopener" title="Abrir" aria-label="Abrir <%= l.nome %>"><%- icone('arrow-up-right-from-square') %></a><button class="btn btn-p" type="button" data-copiar="<%= l.url %>" aria-label="Copiar o endereço de <%= l.nome %>"><%- icone('copy') %><span>Copiar</span></button></li><% } %></ul></section><% } %>
+<section class="cartao"><h2>Filtros prontos</h2><p>Você também pode mandar o cliente para uma lista já filtrada. Abra <a href="/produtos" target="_blank" rel="noopener">Todos os produtos</a>, escolha os filtros e copie o que aparece no navegador depois do nome do site. Por exemplo: <code>/produtos?cor=preto&amp;max=150</code>.</p></section>
+<%- include('rodape') %>

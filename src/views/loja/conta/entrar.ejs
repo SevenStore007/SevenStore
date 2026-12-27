@@ -1,0 +1,9 @@
+<%- include('../../parciais/topo') %>
+<section class="painel estreito"><h1>Entrar</h1><%- include('../../parciais/mensagem') %>
+<form action="/conta/entrar" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="voltar" value="<%= dados.voltar || '' %>">
+<%- include('../../parciais/campo', { campo: { nome: 'email', rotulo: 'E-mail', tipo: 'email', attrs: { autocomplete: 'email' } } }) %>
+<%- include('../../parciais/campo', { campo: { nome: 'senha', rotulo: 'Senha', tipo: 'password', attrs: { autocomplete: 'current-password' } } }) %>
+<% if (pedirAceite) { %><label class="marcar"><input type="checkbox" name="aceite" value="1" required> <span>Li e aceito os <a href="/politicas/termos" target="_blank">termos de uso</a> e a <a href="/politicas/privacidade" target="_blank">política de privacidade</a>.</span></label><% if (erros.aceite) { %><p class="erro"><%= erros.aceite %></p><% } %><% } else { %><p class="dica">Ao entrar, você continua de acordo com os <a href="/politicas/termos" target="_blank">termos de uso</a> e a <a href="/politicas/privacidade" target="_blank">política de privacidade</a>.</p><% } %>
+<button class="btn btn-forte btn-bloco">Entrar</button></form>
+<p class="entre-links"><a href="/conta/esqueci">Esqueci a senha</a><a href="/conta/cadastro<%= dados.voltar ? `?voltar=${encodeURIComponent(dados.voltar)}` : '' %>">Criar conta</a></p></section>
+<%- include('../../parciais/rodape') %>

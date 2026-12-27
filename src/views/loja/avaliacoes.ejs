@@ -1,0 +1,10 @@
+<%- include('../parciais/topo', { larga: true }) %><%- include('../parciais/capa', { chamada: 'Só quem comprou e recebeu pode avaliar.' }) %>
+<div class="largura">
+<% if (total) { %>
+<p class="media"><b><%= media.toFixed(1).replace('.', ',') %></b> <%- include('../parciais/estrelas', { nota: Math.round(media) }) %> em <%= total %> <%= total === 1 ? 'avaliação' : 'avaliações' %> de quem comprou</p>
+<div class="lista-avaliacoes"><% for (const a of avaliacoes) { %><%- include('../parciais/avaliacao', { a, comProduto: true }) %><% } %></div>
+<%- include('../parciais/paginas', { query: {} }) %>
+<% } else { %><section class="vazio"><p>Ainda não há avaliações. Elas aparecem aqui com as primeiras entregas.</p></section><% } %>
+<p class="centro"><a class="btn" href="/conta/avaliar"><%- icone('star') %>Avaliar uma compra</a></p>
+</div>
+<%- include('../parciais/rodape') %>

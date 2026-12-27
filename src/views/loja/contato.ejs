@@ -1,0 +1,29 @@
+<%- include('../parciais/topo', { larga: true }) %><%- include('../parciais/capa', { titulo: 'Fale com a gente', trilha: [{ nome: 'Contato' }], chamada: 'Dúvida sobre tamanho, entrega ou pedido? Escolha o caminho mais fácil para você.' }) %>
+<div class="largura">
+<ul class="contatos">
+  <li><% if (cfg.whatsapp) { %><a href="<%= zap('Olá! Vim pelo site da Seven Store.') %>" target="_blank" rel="noopener"><% } else { %><div><% } %><%- icone('whatsapp') %><h2>WhatsApp</h2><p><%= cfg.whatsapp ? telefone(cfg.whatsapp) : 'A preencher' %></p><% if (cfg.whatsapp) { %></a><% } else { %></div><% } %></li>
+  <li><% if (cfg.email) { %><a href="mailto:<%= cfg.email %>"><% } else { %><div><% } %><%- icone('envelope') %><h2>E-mail</h2><p><%= cfg.email || 'A preencher' %></p><% if (cfg.email) { %></a><% } else { %></div><% } %></li>
+  <li><div><%- icone('location-dot') %><h2>Endereço</h2><p><%= cfg.endereco || 'A preencher' %></p></div></li>
+  <li><div><%- icone('clock') %><h2>Horário</h2><p><%= cfg.horario || 'A preencher' %></p></div></li>
+</ul>
+<div class="contato-corpo">
+  <form class="painel" action="/contato" method="post">
+    <h2>Mande sua mensagem</h2>
+    <%- include('../parciais/mensagem') %>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <p class="isca" aria-hidden="true"><label>Não preencha <input name="site" tabindex="-1" autocomplete="off"></label></p>
+    <div class="campos">
+      <%- include('../parciais/campo', { campo: { nome: 'nome', rotulo: 'Nome', classe: 'c6', attrs: { autocomplete: 'name', maxlength: 120 } } }) %>
+      <%- include('../parciais/campo', { campo: { nome: 'email', rotulo: 'E-mail', tipo: 'email', classe: 'c3', attrs: { autocomplete: 'email', maxlength: 190 } } }) %>
+      <%- include('../parciais/campo', { campo: { nome: 'telefone', rotulo: 'WhatsApp', tipo: 'tel', obrigatorio: false, classe: 'c3', attrs: { autocomplete: 'tel', maxlength: 20 } } }) %>
+      <%- include('../parciais/campo', { campo: { nome: 'assunto', rotulo: 'Assunto', tipo: 'select', opcoes: assuntos, vazio: 'Escolha', classe: 'c6' } }) %>
+      <%- include('../parciais/campo', { campo: { nome: 'mensagem', rotulo: 'Mensagem', tipo: 'textarea', classe: 'c6', attrs: { rows: 6, maxlength: 2000, minlength: 10 } } }) %>
+    </div>
+    <button class="btn btn-forte"><%- icone('paper-plane') %>Enviar mensagem</button>
+    <p class="dica">Usamos seus dados só para responder. <a href="/politicas/privacidade">Política de privacidade</a></p>
+  </form>
+  <section class="painel local"><div><%- icone('store') %><h2>Venha conhecer</h2><p><%= cfg.endereco || 'Endereço da loja: a preencher' %></p><% if (cfg.horario) { %><p><%= cfg.horario %></p><% } %>
+    <% if (cfg.mapa_url || cfg.endereco) { %><a class="btn" target="_blank" rel="noopener" href="<%= cfg.mapa_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Seven Store, ${cfg.endereco}`)}` %>"><%- icone('location-dot') %>Abrir no mapa</a><% } %></div></section>
+</div>
+</div>
+<%- include('../parciais/rodape') %>
