@@ -113,3 +113,8 @@ input[type=file]{width:100%;min-width:0;padding:10px;border:1px dashed var(--bor
 .cartao .quebra+.botoes{margin-top:12px}
 .enderecos li>span,.aviso>span{overflow-wrap:anywhere;min-width:0}
 .chave{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.chave>div{flex:1 1 230px}.chave h2{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+
+/* Configurações: teste das integrações */
+h3+.dica+.campos,h2+.dica+.campos{margin-top:12px}.cartao .dica+.btn-forte{margin-top:14px}
+.integracoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px;align-items:start}.integracoes .cartao{margin:0}.integracoes h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.integracoes form{margin-top:14px}
+.resultado{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)}.resultado li{display:flex;gap:10px;align-items:baseline}.resultado span{min-width:0;overflow-wrap:anywhere}.resultado .ok .ic{color:var(--verde)}.resultado .nao .ic{color:var(--erro)}

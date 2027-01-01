@@ -1,0 +1,13 @@
+<% const SERVICOS = [
+  { id: 'email', nome: 'E-mail', icone: 'envelope', ligado: integracoes.email, texto: 'Confirmação de pedido, recuperação de senha, avisos e promoções.', botao: 'Enviar teste' },
+  { id: 'dominio', nome: 'Domínio do e-mail', icone: 'shield-halved', texto: 'SPF, DKIM e DMARC provam que os e-mails são da loja e evitam o spam.', botao: 'Conferir domínio' },
+  { id: 'mercadopago', nome: 'Mercado Pago', icone: 'credit-card', ligado: integracoes.mercadoPago, texto: 'Pix, cartão e boleto.', botao: 'Testar chave' },
+  { id: 'melhorenvio', nome: 'Melhor Envio', icone: 'truck-fast', ligado: integracoes.melhorEnvio, texto: 'Preço e prazo dos Correios e das transportadoras, e etiquetas.', botao: 'Testar cotação' }
+]; %>
+<p class="suave">As chaves ficam nas variáveis da hospedagem, e não aqui. Depois de mudar uma delas, publique o site de novo e teste.</p>
+<div class="integracoes"><% for (const s of SERVICOS) { const meu = teste?.servico === s.id; %>
+<section class="cartao" id="<%= s.id %>"><h2><%- icone(s.icone) %> <%= s.nome %><% if (s.ligado !== undefined) { %> <span class="status <%= s.ligado ? 'status-entregue' : '' %>"><%= s.ligado ? 'Configurado' : 'Sem chave' %></span><% } %></h2><p><%= s.texto %></p>
+<form action="/admin/configuracoes/integracoes/<%= s.id %>#<%= s.id %>" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<% if (s.id === 'email') { %><%- include('../parciais/campo', { campo: { nome: 'para', rotulo: 'Enviar para', tipo: 'email', valor: dados.para || eu.email, attrs: { maxlength: 190 } } }) %><% } %><button class="btn"><%= s.botao %></button></form>
+<% if (meu) { %><ul class="resultado" role="status"><% for (const l of teste.linhas) { %><li class="<%= l.ok ? 'ok' : 'nao' %>"><%- icone(l.ok ? 'circle-check' : 'triangle-exclamation') %><span><%= l.texto %></span></li><% } %></ul><% } %></section>
+<% } %></div>

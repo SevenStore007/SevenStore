@@ -14,7 +14,7 @@ O painel sai sozinho depois de 30 minutos parado.
 
 A tela **Visão geral** lista o que ainda falta. Siga esta ordem:
 
-1. **Configurações › Dados da loja:** WhatsApp, e-mail, endereço, horário, CNPJ e redes sociais. O que ficar vazio aparece como “a preencher” no site.
+1. **Configurações › Dados da loja:** WhatsApp, e-mail, endereço, horário de cada dia, CNPJ, redes sociais e o link da NEX7 STEP no rodapé. O que ficar vazio aparece como “a preencher” no site.
 2. **Configurações › Pagamento:** desconto no Pix, número de parcelas e por quanto tempo a peça fica reservada.
 3. **Frete:** crie as regras reais e apague as de exemplo.
 4. **Configurações › Políticas:** termos, privacidade, frete e trocas. Já vêm com modelos prontos, que um advogado precisa revisar.
@@ -119,7 +119,7 @@ Um banner com data de término sai do site sozinho nessa hora. O cadastro contin
 
 Cada regra tem estados ou faixa de CEP, peso máximo, valor, valor por quilo extra e prazo. O cliente vê primeiro a opção mais barata, e é nela que vale o frete grátis geral, definido em Configurações. O carrinho mostra quanto falta para alcançar esse valor.
 
-**Entrega em Uberlândia:** crie uma regra com o nome “Entrega em Uberlândia”, CEP inicial 38400-000 e final 38415-999, o valor da taxa e o prazo, e marque **Entrega feita pela loja**. O pedido chega no painel com o aviso “Entrega da loja” e um botão para abrir o endereço no mapa, para mandar o entregador ou chamar um aplicativo. Os distritos podem usar CEPs até 38439-999: confira nos Correios quais a loja atende.
+**Entrega em Uberlândia:** a regra já vem criada, com R$ 15 fixos para os CEPs de 38400-000 a 38439-999, que incluem a área rural. Mude o valor e o prazo em **Frete**. Para outra região, crie uma regra com a faixa de CEP e marque **Entrega feita pela loja**. O pedido chega no painel com o aviso “Entrega da loja” e um botão para abrir o endereço no mapa, para mandar o entregador ou chamar um aplicativo.
 
 Com o Melhor Envio ligado, os Correios vêm dele, e das suas regras só aparecem as marcadas como entrega da loja. O **CEP de onde os pedidos saem**, em Configurações, é o CEP da loja. Ele só serve para esse cálculo.
 

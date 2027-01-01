@@ -20,7 +20,7 @@ const gerarCodigo = () => Array.from({ length: 8 }, () => LETRAS[randomInt(LETRA
 
 const CAMPOS = ['chave_envio', 'origem', 'status', 'cliente_id', 'funcionario_id', 'nome', 'email', 'telefone', 'cep', 'rua', 'numero', 'complemento',
   'bairro', 'cidade', 'uf', 'pontos_cada', 'pontos_ganha', 'subtotal', 'desconto_cupom', 'desconto_pix', 'desconto_manual', 'frete', 'total', 'cupom_id', 'cupom_codigo',
-  'forma_pagamento', 'frete_servico', 'frete_prazo', 'entrega_propria', 'observacao', 'reservado_ate', 'pago_em'];
+  'forma_pagamento', 'frete_servico', 'frete_servico_id', 'frete_prazo', 'entrega_propria', 'observacao', 'reservado_ate', 'pago_em'];
 
 export async function inserir(dados, itens) {
   const campos = CAMPOS.filter(c => dados[c] !== undefined);
@@ -41,6 +41,9 @@ export const porChaveEnvio = chave => um('SELECT * FROM pedidos WHERE chave_envi
 export const itens = pedidoId => q(`SELECT i.*, p.slug, p.ativo AS produto_ativo, p.excluido_em,
     COALESCE(${fotoDaCor('i.produto_id', 'pv.cor_id')}, (SELECT arquivo FROM produto_imagens WHERE produto_id = i.produto_id ORDER BY ordem, id LIMIT 1)) AS imagem
   FROM pedido_itens i JOIN produtos p ON p.id = i.produto_id JOIN produto_variacoes pv ON pv.id = i.variacao_id WHERE i.pedido_id = ? ORDER BY i.id`, [pedidoId]);
+/** Peso e medidas de cada peça vendida, para montar o pacote. */
+export const medidas = pedidoId => q(`SELECT i.nome, i.quantidade, i.preco_unitario, p.peso_g, p.altura_cm, p.largura_cm, p.comprimento_cm
+  FROM pedido_itens i JOIN produtos p ON p.id = i.produto_id WHERE i.pedido_id = ? ORDER BY i.id`, [pedidoId]);
 export const historico = pedidoId => q('SELECT * FROM pedido_historico WHERE pedido_id = ? ORDER BY id', [pedidoId]);
 export const registrar = (pedidoId, status, autor, nota = null) =>
   q('INSERT INTO pedido_historico (pedido_id, status, autor, nota) VALUES (?, ?, ?, ?)', [pedidoId, status, autor, nota]);
@@ -50,6 +53,8 @@ export async function atualizar(id, dados) {
   const campos = permitidos.filter(c => dados[c] !== undefined);
   if (campos.length) await q(`UPDATE pedidos SET ${campos.map(c => `${c} = ?`).join(', ')} WHERE id = ?`, [...campos.map(c => dados[c]), id]);
 }
+/** Troca a etiqueta só se ela ainda for a esperada: outra pessoa pode ter mexido no pedido ao mesmo tempo. */
+export const trocarEtiqueta = async (id, de, para) => (await q('UPDATE pedidos SET melhor_envio_id = ? WHERE id = ? AND melhor_envio_id <=> ?', [para, id, de])).affectedRows === 1;
 export const marcarReposto = (itemId, quantidade) => q('UPDATE pedido_itens SET em_estoque = em_estoque + ? WHERE id = ?', [quantidade, itemId]);
 
 /** LGPD: apaga os dados de quem comprou sem conta. Os valores ficam, por exigência fiscal. */

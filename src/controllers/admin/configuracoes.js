@@ -2,10 +2,11 @@ import { env } from '../../config/env.js';
 import { avisarNaProxima } from '../../middlewares/locais.js';
 import * as Configuracao from '../../models/Configuracao.js';
 import { auditar } from '../../services/auditoria.js';
+import * as integracoes from '../../services/integracoes.js';
 import { MODELOS } from '../../services/textosLegais.js';
 import { ErroNegocio } from '../../utils/erros.js';
-import { digitos, reais } from '../../utils/formatos.js';
-import { dinheiroOpcional, httpsOpcional, inteiro, inteiroOpcional, linhaUnica, marcado, textoLongoOpcional, textoOpcional, validar, z } from '../../utils/validacao.js';
+import { DIAS, digitos, reais, UFS } from '../../utils/formatos.js';
+import { dinheiroOpcional, email, httpsOpcional, inteiro, inteiroOpcional, linhaUnica, marcado, textoLongoOpcional, textoOpcional, validar, z } from '../../utils/validacao.js';
 
 /** Confere os dois dígitos verificadores. Aceita vazio e letras, previstas no CNPJ alfanumérico (desde julho de 2026). */
 export function cnpjValido(valor) {
@@ -25,23 +26,44 @@ const SECOES = {
   loja: z.object({
     whatsapp: z.preprocess(v => digitos(v).replace(/^55(?=\d{10,11}$)/, ''), z.string().regex(/^([1-9]\d{9,10})?$/, 'Informe o número com DDD.')),
     email: z.preprocess(v => linhaUnica(v).toLowerCase(), z.union([z.literal(''), z.email()], 'Informe um e-mail válido.')),
-    aviso_topo: vazio(textoOpcional(80)), endereco: vazio(textoOpcional(250)), horario: vazio(textoOpcional(200)), razao_social: vazio(textoOpcional(150)),
+    aviso_topo: vazio(textoOpcional(80)), endereco: vazio(textoOpcional(250)), ...Object.fromEntries(DIAS.map(([dia]) => [`horario_${dia}`, vazio(textoOpcional(60))])), razao_social: vazio(textoOpcional(150)),
     cnpj: z.preprocess(linhaUnica, z.string().max(20).refine(v => !v || cnpjValido(v), 'Esse CNPJ não é válido. Confira os números.')),
-    instagram: httpsOpcional, tiktok: httpsOpcional, mapa_url: httpsOpcional
+    instagram: httpsOpcional, tiktok: httpsOpcional, mapa_url: httpsOpcional, feito_por_url: httpsOpcional
   }),
-  pagamento: z.object({ pix_percentual: inteiro(0, 50), parcelas: inteiro(1, 12), minutos_reserva: inteiro(30, 1440) }),
-  frete: z.object({ cep_origem: z.preprocess(digitos, z.string().regex(/^(\d{8})?$/, 'O CEP tem 8 números.')), frete_gratis_acima: dinheiroOpcional.transform(v => v || 0), melhor_envio_ativo: marcado }),
+  pagamento: z.object({ pix_percentual: inteiro(0, 50), parcelas: inteiro(1, 12), minutos_reserva: inteiro(30, 1440), boleto_ativo: marcado, boleto_dias: inteiro(3, 15) }),
+  frete: z.object({
+    cep_origem: z.preprocess(digitos, z.string().regex(/^(\d{8})?$/, 'O CEP tem 8 números.')), frete_gratis_acima: dinheiroOpcional.transform(v => v || 0), melhor_envio_ativo: marcado,
+    remetente_rua: vazio(textoOpcional(160)), remetente_numero: vazio(textoOpcional(20)), remetente_complemento: vazio(textoOpcional(80)), remetente_bairro: vazio(textoOpcional(100)),
+    remetente_cidade: vazio(textoOpcional(100)), remetente_uf: z.preprocess(linhaUnica, z.enum(['', ...UFS], 'Escolha o estado.')), inscricao_estadual: vazio(textoOpcional(20))
+  }),
   politicas: z.object({ prazo_troca_dias: inteiroOpcional(1, 365), politica_termos: vazio(textoLongoOpcional(30000)), politica_privacidade: vazio(textoLongoOpcional(30000)), politica_frete: vazio(textoLongoOpcional(30000)), politica_trocas: vazio(textoLongoOpcional(30000)) })
 };
 
-async function mostrar(res, { secao = 'loja', dados = {}, erros = {}, mensagem = null } = {}) {
+async function mostrar(res, { secao = 'loja', dados = {}, erros = {}, mensagem = null, teste = null } = {}) {
   const cfg = await Configuracao.carregar();
   res.render('admin/configuracoes', {
-    titulo: 'Configurações', secao, erros, mensagem, dados: { ...cfg, ...Object.fromEntries(Object.entries(MODELOS).map(([k, v]) => [k, cfg[k] || v])), frete_gratis_acima: cfg.frete_gratis_acima ? reais(cfg.frete_gratis_acima) : '', ...dados },
+    titulo: 'Configurações', secao, erros, mensagem, teste, dados: { ...cfg, ...Object.fromEntries(Object.entries(MODELOS).map(([k, v]) => [k, cfg[k] || v])), frete_gratis_acima: cfg.frete_gratis_acima ? reais(cfg.frete_gratis_acima) : '', ...dados },
     integracoes: { mercadoPago: Boolean(env.mercadoPago.token), melhorEnvio: Boolean(env.melhorEnvio.token), email: Boolean(env.smtp.host) }
   });
 }
-export const ver = (req, res) => mostrar(res, { secao: Object.hasOwn(SECOES, req.query.secao || '') ? req.query.secao : 'loja' });
+export const ver = (req, res) => mostrar(res, { secao: req.query.secao === 'integracoes' || Object.hasOwn(SECOES, req.query.secao || '') ? req.query.secao : 'loja' });
+
+const TESTES = {
+  email: req => integracoes.testarEmail(validar(z.object({ para: email }), req.body).para),
+  dominio: () => integracoes.conferirDominio(),
+  mercadopago: () => integracoes.testarMercadoPago(),
+  melhorenvio: async () => integracoes.testarMelhorEnvio(await Configuracao.carregar())
+};
+export async function testar(req, res) {
+  const { servico } = req.params;
+  if (!Object.hasOwn(TESTES, servico)) throw new ErroNegocio('Teste inexistente.', { status: 404 });
+  try {
+    await mostrar(res, { secao: 'integracoes', dados: { para: req.body.para }, teste: { servico, linhas: await TESTES[servico](req) } });
+  } catch (erro) {
+    if (!(erro instanceof ErroNegocio)) throw erro;
+    await mostrar(res.status(erro.status), { secao: 'integracoes', dados: req.body, erros: erro.campos, mensagem: erro.message });
+  }
+}
 
 export async function salvar(req, res) {
   const { secao } = req.params;

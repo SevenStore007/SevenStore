@@ -115,3 +115,7 @@ export async function comprar(n, produto, { quantidade = 1, forma = 'pix', cupom
   const codigo = r.headers.location?.match(/^\/pedido\/([A-Z2-9]{8})$/)?.[1];
   return { r, dados, codigo, pedido: codigo && await um('SELECT * FROM pedidos WHERE codigo = ?', [codigo]) };
 }
+/** Os e-mails saem em segundo plano: espera chegar à quantidade combinada antes de conferir. */
+export async function esperarEmails(enviados, quantos) {
+  for (let i = 0; i < 100 && enviados.length < quantos; i++) await new Promise(r => setTimeout(r, 10));
+}

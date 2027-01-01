@@ -17,6 +17,8 @@ Loja virtual e painel administrativo da Seven Store, feitos em Node.js, Express,
 | [Ligar o Pix e o cartão](docs/PAGAMENTOS.md) | Quem cuida do pagamento |
 | [Entrega de 27/12](docs/ENTREGA-2.md) | Quem quer ver o teste de cada pedido |
 | [Relatório da entrega anterior](docs/RELATORIO.md) | Quem quer saber o que mudou e o que vem depois |
+| [Entrega de 01/01/2027 e respostas](docs/ENTREGA-4.md) | Alterações, dúvidas respondidas, plano de automação e acessibilidade |
+| [Configurar e-mail, pagamento e entrega](docs/CONFIGURAR-SERVICOS.md) | Quem vai ligar SMTP, domínio, Mercado Pago e Melhor Envio |
 | [Está pronto para a Vercel?](docs/ENTREGA-3.md) | O que mudou para publicar e o que falta |
 | [Publicar com GitHub, Vercel e TiDB](docs/DEPLOY-VERCEL.md) | Quem vai colocar a loja no ar |
 | [As APIs da loja](docs/APIS.md) | Quem vai ligar e-mail, pagamento e frete |

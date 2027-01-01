@@ -2,13 +2,15 @@
 
 API é a forma de o site conversar com outro serviço. O código das APIs abaixo **já está pronto**. O que falta é criar a conta em cada serviço, copiar as chaves e testar.
 
+O passo a passo mais completo está em [Configurar e-mail, pagamento e entrega](CONFIGURAR-SERVICOS.md). Depois de ligar cada API, teste no painel, em **Configurações › Integrações**.
+
 **Regra de ouro:** chave de API é senha. Coloque só nas variáveis da hospedagem. Nunca mande por mensagem nem coloque no GitHub.
 
 | API | Para que serve | Sem ela | Custo | Situação |
 | --- | --- | --- | --- | --- |
-| Mercado Pago | Pix e cartão, confirmação automática e reembolso | O checkout oferece só o WhatsApp | Taxa por venda, conforme o seu contrato | Falta a chave |
+| Mercado Pago | Pix, cartão e boleto, confirmação automática e reembolso | O checkout oferece só o WhatsApp | Taxa por venda, conforme o seu contrato | Falta a chave |
 | E-mail (SMTP) | Confirmar pedido, recuperar senha, avisos e promoções | Nenhum e-mail sai | Há planos grátis | Falta a chave |
-| Melhor Envio | Calcular Correios e transportadoras | Valem as regras de frete do painel | Conta grátis. Você paga a etiqueta | Falta a chave. É opcional |
+| Melhor Envio | Calcular Correios e transportadoras, e criar etiquetas | Valem as regras de frete do painel | Conta grátis. Você paga a etiqueta | Falta a chave. É opcional |
 | ViaCEP | Preencher o endereço pelo CEP | O cliente digita o endereço | Grátis | **Funcionando.** Não precisa de chave |
 | WhatsApp (link) | Abrir a conversa com a mensagem pronta | O botão leva à página de contato | Grátis | **Funcionando** depois de cadastrar o número no painel |
 | WhatsApp (API oficial) | Mandar mensagens sozinho | A equipe aperta enviar | Por mensagem | Futuro. Não foi programado |
@@ -53,14 +55,14 @@ O site recusa avisos sem a assinatura correta e ainda confere o valor no Mercado
 Vale a pena se você vende para outros estados. A API dos próprios Correios exige contrato, e o Melhor Envio não.
 
 1. Crie a conta grátis em `https://melhorenvio.com.br`.
-2. Em **Integrações › Permissões de acesso**, gere um token com permissão para **calcular fretes**.
+2. Em **Integrações › Permissões de acesso**, gere um token com permissão para **calcular fretes**, **adicionar ao carrinho** e **rastrear envios**.
 3. Crie `MELHORENVIO_TOKEN` com o token e `MELHORENVIO_CONTATO` com um e-mail da loja.
 4. Faça Redeploy.
 5. No painel, em **Configurações › Frete**, preencha o **CEP de onde os pedidos saem** e marque a opção do Melhor Envio.
 
 Veja se o token tem data de validade e anote. Se ele vencer, a loja continua funcionando com as regras de frete do painel.
 
-A API só calcula o preço. A etiqueta você compra no site do Melhor Envio e cola o rastreio no pedido.
+No pedido pago, a equipe leva a etiqueta ao carrinho do Melhor Envio com um botão. O pagamento e a impressão são feitos no site deles.
 
 ## 4. WhatsApp automático (futuro)
 

@@ -1,6 +1,7 @@
 import * as Frete from '../models/Frete.js';
 import { env } from '../config/env.js';
 import { log } from '../utils/log.js';
+import * as melhorEnvio from './melhorEnvio.js';
 import { pacote, subtotalDe } from './precos.js';
 
 // Faixas de CEP dos Correios por estado (5 primeiros dígitos). Dispensa consulta externa para saber a UF.
@@ -31,37 +32,16 @@ export function aplicarRegras(regras, { cep, uf, pesoG, valorProdutos }) {
   });
 }
 
-async function melhorEnvio({ cep, origem, p, valorProdutos }) {
-  const resposta = await fetch(`${env.melhorEnvio.url}/api/v2/me/shipment/calculate`, {
-    method: 'POST',
-    signal: AbortSignal.timeout(6000),
-    headers: {
-      Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${env.melhorEnvio.token}`,
-      'User-Agent': `Seven Store (${env.melhorEnvio.contato})`
-    },
-    body: JSON.stringify({
-      from: { postal_code: origem }, to: { postal_code: cep },
-      package: { weight: Math.max(p.peso_g / 1000, 0.1), height: Math.max(p.altura_cm, 2), width: Math.max(p.largura_cm, 11), length: Math.max(p.comprimento_cm, 16) },
-      options: { insurance_value: valorProdutos / 100, receipt: false, own_hand: false }
-    })
-  });
-  if (!resposta.ok) throw new Error(`Melhor Envio respondeu ${resposta.status}`);
-  const servicos = await resposta.json();
-  return servicos.filter(s => !s.error && Number(s.custom_price ?? s.price) > 0).map(s => {
-    const d = s.custom_delivery_range || s.delivery_range || {};
-    return { id: `me-${s.id}`, nome: `${s.company?.name || ''} ${s.name}`.trim(), valor: Math.round(Number(s.custom_price ?? s.price) * 100), prazo: d.max ? prazo(d.min, d.max) : 'prazo informado no envio' };
-  });
-}
-
 /** Meios de envio para um CEP. Usa o Melhor Envio quando ligado; se ele falhar, valem as regras do painel. */
 export async function cotar({ cep, itens, cfg, desconto = 0 }) {
   const uf = ufDoCep(cep);
   if (!uf || !itens.length) return { uf, opcoes: [] };
   const p = pacote(itens), valorProdutos = subtotalDe(itens) - desconto;
   let opcoes = [];
-  if (cfg.melhor_envio_ativo && env.melhorEnvio.token && cfg.cep_origem) {
+  if (cfg.melhor_envio_ativo && melhorEnvio.ligado() && cfg.cep_origem) {
     try {
-      opcoes = await melhorEnvio({ cep, origem: cfg.cep_origem, p, valorProdutos });
+      const servicos = await melhorEnvio.calcular({ origem: cfg.cep_origem, destino: cep, pacote: p, valorProdutos });
+      opcoes = servicos.map(s => ({ id: `me-${s.id}`, servicoId: s.id, nome: s.nome, valor: s.valor, prazo: s.max ? prazo(s.min, s.max) : 'prazo informado no envio' }));
     } catch (erro) {
       log.warn({ erro: erro.message }, 'Cotação do Melhor Envio falhou; usando as regras do painel');
     }

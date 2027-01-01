@@ -69,6 +69,8 @@ r.get('/pedidos/variacoes', exigir('pedidos.criar'), pedidos.buscarVariacoes);
 r.get('/pedidos/:id', exigir('pedidos.ver'), pedidos.ver);
 r.post('/pedidos/:id/status', exigir('pedidos.editar'), pedidos.mudarStatus);
 r.post('/pedidos/:id/rastreio', exigir('pedidos.editar'), pedidos.salvarRastreio);
+r.post('/pedidos/:id/etiqueta', exigir('pedidos.editar'), limites.consulta, pedidos.criarEtiqueta);
+r.post('/pedidos/:id/etiqueta/atualizar', exigir('pedidos.editar'), limites.consulta, pedidos.atualizarEtiqueta);
 r.post('/pedidos/:id/alerta', exigir('pedidos.editar'), pedidos.resolverAlerta);
 r.post('/pedidos/:id/anonimizar', exigir('clientes.editar'), pedidos.anonimizar);
 r.post('/pedidos/:id/reembolso', exigir('pedidos.reembolsar'), pedidos.reembolsar);
@@ -102,6 +104,7 @@ r.post('/novidades/:id/repetir', exigir('novidades.enviar'), novidades.repetir);
 r.post('/novidades/:id/whatsapp/:envio', exigir('novidades.enviar'), novidades.marcarConversa);
 
 r.get('/configuracoes', exigir('configuracoes.editar'), configuracoes.ver);
+r.post('/configuracoes/integracoes/:servico', exigir('configuracoes.editar'), limites.consulta, configuracoes.testar);
 r.post('/configuracoes/:secao', exigir('configuracoes.editar'), configuracoes.salvar);
 
 for (const recurso of RECURSOS) {

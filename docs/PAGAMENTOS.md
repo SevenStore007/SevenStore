@@ -1,4 +1,4 @@
-# Ligar o Pix e o cartão
+# Ligar o Pix, o cartão e o boleto
 
 O código do pagamento já está pronto e usa o **Mercado Pago**. Falta criar a conta, copiar duas chaves para a Vercel e testar. Os nomes dos botões do Mercado Pago podem mudar com o tempo.
 
@@ -10,11 +10,13 @@ O código do pagamento já está pronto e usa o **Mercado Pago**. Falta criar a 
 | Quem recebe os dados | Ninguém digita dados | Só o Mercado Pago. O site nunca vê o cartão |
 | Confirmação | O Mercado Pago avisa o site, que consulta o pagamento e confere o valor | Igual |
 
+O **boleto** usa a mesma página segura do cartão. Ele vem desligado: ligue em **Configurações › Pagamento**. A confirmação leva até 3 dias úteis.
+
 No seu computador, sem as chaves, o pagamento é simulado. É assim mesmo: o aviso do Mercado Pago só chega a um site publicado com `https://`. Faça os testes reais **depois do deploy**.
 
 ## 1. Preparar a conta
 
-1. Crie ou use uma conta do Mercado Pago **da empresa**, com o CNPJ da loja. O dinheiro das vendas cai nela.
+1. Crie ou use uma conta do Mercado Pago **da loja**, de preferência com o CNPJ. O dinheiro das vendas cai nela.
 2. Complete a verificação de identidade.
 3. Cadastre uma **chave Pix** na conta. Sem ela, o Pix é recusado.
 4. Veja nas opções de custo as **taxas** e em quantos dias o dinheiro é liberado.

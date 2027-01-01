@@ -286,12 +286,12 @@ test('configurações aparecem no site', async () => {
   const n = nav['Proprietário'];
   await n.abrir('/admin/configuracoes');
   assert.equal((await n.enviar('/admin/configuracoes/loja', { cnpj: '11.222.333/0001-82' })).status, 422);
-  assert.equal((await n.enviar('/admin/configuracoes/loja', { whatsapp: '(31) 98888-7777', email: 'loja@teste.com.br', horario: 'Segunda a sábado', aviso_topo: 'Loja nova <b>', cnpj: '11.222.333/0001-81' })).status, 302);
-  assert.equal((await n.enviar('/admin/configuracoes/pagamento', { pix_percentual: 5, parcelas: 3, minutos_reserva: 30 })).status, 302);
+  assert.equal((await n.enviar('/admin/configuracoes/loja', { whatsapp: '(31) 98888-7777', email: 'loja@teste.com.br', horario_segunda: '08:00 às 18:00', aviso_topo: 'Loja nova <b>', cnpj: '11.222.333/0001-81' })).status, 302);
+  assert.equal((await n.enviar('/admin/configuracoes/pagamento', { pix_percentual: 5, parcelas: 3, minutos_reserva: 30, boleto_dias: 3 })).status, 302);
   await n.enviar('/admin/configuracoes/politicas', { politica_trocas: '## Prazo\n\nTeste <b>x</b>' });
   const { text } = await new Navegador().abrir('/politicas/trocas-e-devolucoes');
   assert.ok(text.includes('wa.me/5531988887777') && text.includes('&lt;b&gt;x'));
-  assert.ok((await new Navegador().abrir('/contato')).text.includes('Segunda a sábado'));
+  assert.ok((await new Navegador().abrir('/contato')).text.includes('08:00 às 18:00'));
   await n.enviar('/admin/configuracoes/frete', { frete_gratis_acima: '299,90' });
   const inicio = (await new Navegador().abrir('/')).text;
   assert.ok(['Loja nova &lt;b&gt;', '5% de desconto no Pix', 'Até 3x sem juros', 'Frete grátis acima de R$'].every(t => inicio.includes(t)));

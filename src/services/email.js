@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
+import * as Configuracao from '../models/Configuracao.js';
 import { brl, data } from '../utils/formatos.js';
 import { log } from '../utils/log.js';
 import { pontosDaCompra } from './precos.js';
@@ -30,8 +31,10 @@ async function enviar(para, assunto, paragrafos, botao = null, sair = null) {
 ${paragrafos.map(p => `<p>${escapar(p).replace(/\n/g, '<br>')}</p>`).join('')}
 ${botao ? `<p><a href="${escapar(botao.url)}" style="display:inline-block;background:#0b0b0b;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:bold">${escapar(botao.texto)}</a></p>` : ''}</div>
 ${sair ? `<p style="font-size:12px;color:#5c5c5c;text-align:center">Você recebeu porque autorizou as novidades da Seven Store. <a href="${escapar(sair)}" style="color:#5c5c5c">Não quero mais receber</a></p>` : ''}</div></body></html>`;
-  if (env.teste) return void enviados.push({ para, assunto, texto });
-  if (transporte) return void await transporte.sendMail({ from: env.remetente, to: para, subject: assunto, text: texto, html, ...(sair && { headers: { 'List-Unsubscribe': `<${sair}>` } }) });
+  // Quem responde a um aviso do site fala com a caixa de entrada da loja, e não com o remetente automático.
+  const replyTo = (await Configuracao.carregar().catch(() => ({}))).email || undefined;
+  if (env.teste) return void enviados.push({ para, assunto, texto, replyTo });
+  if (transporte) return void await transporte.sendMail({ from: env.remetente, replyTo, to: para, subject: assunto, text: texto, html, ...(sair && { headers: { 'List-Unsubscribe': `<${sair}>` } }) });
   if (env.producao) return log.error('SMTP não configurado: e-mail não enviado');
   const pasta = path.join(env.storage, 'emails');
   await mkdir(pasta, { recursive: true });
@@ -39,6 +42,8 @@ ${sair ? `<p style="font-size:12px;color:#5c5c5c;text-align:center">Você recebe
   await writeFile(arquivo, html);
   log.info({ arquivo }, 'E-mail gravado em arquivo (sem SMTP)');
 }
+
+export const teste = para => enviar(para, 'Teste de e-mail da Seven Store', ['Se você recebeu esta mensagem, o envio de e-mails da loja está funcionando.']);
 
 const linkPedido = p => ({ texto: 'Ver pedido', url: `${env.url}/pedido/${p.codigo}?t=${p.token_acesso}` });
 

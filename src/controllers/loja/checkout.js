@@ -8,6 +8,7 @@ import * as Pontos from '../../models/Pontos.js';
 import * as Pedido from '../../models/Pedido.js';
 import * as Carrinho from '../../services/carrinho.js';
 import { comEnderecoDoCep } from '../../services/frete.js';
+import { vencimentoBoleto } from '../../services/mercadoPago.js';
 import * as pagamentos from '../../services/pagamentos.js';
 import { pontosDaCompra } from '../../services/precos.js';
 import * as pedidos from '../../services/pedidos.js';
@@ -17,7 +18,9 @@ import { digitos } from '../../utils/formatos.js';
 import { log } from '../../utils/log.js';
 import { cep, email, inteiro, linhaUnica, telefone, texto, textoLongo, textoOpcional, uf, validar, z } from '../../utils/validacao.js';
 
-const FORMAS = ['pix', 'credito', 'debito'];
+const FORMAS = ['pix', 'credito', 'debito', 'boleto'];
+/** O boleto só vale quando a loja liga em Configurações. */
+const aceita = (cfg, forma) => FORMAS.includes(forma) && (forma !== 'boleto' || cfg.boleto_ativo);
 const Comprador = z.object({ nome: texto(120, 3), email, telefone });
 export const Endereco = z.object({ cep, rua: texto(160), numero: texto(20), complemento: textoOpcional(80), bairro: texto(100), cidade: texto(100), uf });
 const Compra = Comprador.extend(Endereco.shape).extend({
@@ -27,7 +30,7 @@ const Compra = Comprador.extend(Endereco.shape).extend({
 async function mostrar(req, res, dados, { erros = {}, mensagem = null, status = 200 } = {}) {
   const { cfg } = res.locals;
   const cepValido = cep.safeParse(dados.cep);
-  const forma = FORMAS.includes(dados.forma) ? dados.forma : 'pix';
+  const forma = aceita(cfg, dados.forma) ? dados.forma : 'pix';
   const resumo = await Carrinho.resumir(req, cfg, { cep: cepValido.success ? cepValido.data : null, freteId: dados.frete, forma });
   if (!resumo.itens.length) return res.redirect('/carrinho');
   // Uma chave por tentativa de compra: enviar o mesmo formulário duas vezes gera um pedido só.
@@ -58,6 +61,7 @@ export async function enviar(req, res) {
   try {
     if (!pagamentos.provedor()) throw new ErroNegocio('O pagamento on-line ainda não está disponível. Finalize pelo WhatsApp.');
     const d = validar(Compra, dados);
+    if (!aceita(cfg, d.forma)) throw new ErroNegocio('Escolha outra forma de pagamento.');
     if (d.chave !== req.session.chaveEnvio) throw new ErroNegocio('Esta página ficou desatualizada. Confira os dados e confirme de novo.', { status: 409 });
     const { opcoes, avisos } = await Carrinho.resumir(req, cfg, { cep: d.cep, freteId: d.frete, forma: d.forma });
     if (avisos.length) throw new ErroNegocio(avisos.join(' '), { status: 409 });
@@ -107,6 +111,7 @@ export async function pedido(req, res) {
   const pix = cobranca?.dados.copia_cola;
   res.render('loja/pedido', { erros: {}, dados: {},
     titulo: `Pedido ${p.codigo}`, semIndexar: true, p, itens, historico, devolucoes, cobranca,
+    boletoVence: p.forma_pagamento === 'boleto' && p.reservado_ate ? vencimentoBoleto(p) : null,
     recusado: p.status === 'aguardando_pagamento' && cobrancas.some(c => c.status === 'rejected'),
     qr: pix ? await QRCode.toDataURL(pix, { margin: 1, width: 280 }) : null,
     // Quem comprou sem conta vê a compra e o pagamento. As etapas da entrega são da conta do cliente.

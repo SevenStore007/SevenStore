@@ -32,7 +32,7 @@
     </section>
     <section class="etapa"><h2>Pagamento</h2>
       <fieldset class="formas"><legend class="oculto">Forma de pagamento</legend>
-        <% for (const [v, nome, ic, nota] of [['pix', 'Pix', 'pix', cfg.pix_percentual > 0 ? `${cfg.pix_percentual}% de desconto` : 'Aprovação na hora'], ['credito', 'Cartão de crédito', 'credit-card', cfg.parcelas > 1 ? `Em até ${cfg.parcelas}x` : 'À vista'], ['debito', 'Cartão de débito', 'credit-card', 'À vista']]) { %>
+        <% for (const [v, nome, ic, nota] of [['pix', 'Pix', 'pix', cfg.pix_percentual > 0 ? `${cfg.pix_percentual}% de desconto` : 'Aprovação na hora'], ['credito', 'Cartão de crédito', 'credit-card', cfg.parcelas > 1 ? `Em até ${cfg.parcelas}x` : 'À vista'], ['debito', 'Cartão de débito', 'credit-card', 'À vista'], ...(cfg.boleto_ativo ? [['boleto', 'Boleto', 'barcode', 'Confirma em até 3 dias úteis']] : [])]) { %>
         <label><input type="radio" name="forma" value="<%= v %>"<% if (dados.forma === v) { %> checked<% } %>><span><%- icone(ic) %><b><%= nome %></b><small><%= nota %></small></span></label>
         <% } %>
       </fieldset>

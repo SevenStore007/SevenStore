@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import test, { before, beforeEach, mock } from 'node:test';
-import { app, COMPRADOR, comprar, Configuracao, criarCliente, criarFrete, criarProduto, limpar, Navegador, Produto, q, saldo, SENHA, um } from '../apoio.js';
+import { app, COMPRADOR, comprar, Configuracao, criarCliente, criarFrete, criarProduto, esperarEmails, limpar, Navegador, Produto, q, saldo, SENHA, um } from '../apoio.js';
 import { env } from '../../src/config/env.js';
 import * as pedidos from '../../src/services/pedidos.js';
 import * as pagamentos from '../../src/services/pagamentos.js';
@@ -221,6 +221,7 @@ test('cliente acompanha a troca: e-mail em cada passo, resposta guardada e obser
   const d = await pedidos.solicitarDevolucao(pedido.id, { tipo: 'devolucao', motivo: 'x', itens: [{ itemId, quantidade: 1 }] });
   await pedidos.resolverDevolucao(d, { acao: 'aprovar', resposta: 'Pode trazer na loja', funcionario });
   await pedidos.resolverDevolucao(d, { acao: 'concluir', resposta: null, reporEstoque: true, reembolso: 1000, funcionario });
+  await esperarEmails(enviados, 2);
   assert.deepEqual(enviados.map(e => e.assunto), [`Sua devolução foi aprovada: pedido ${codigo}`, `Sua devolução foi concluída: pedido ${codigo}`]);
   assert.ok(enviados[0].texto.includes('Pode trazer na loja') && enviados[1].texto.includes('10,00'));
   const { text } = await n.abrir(`/pedido/${codigo}`);
@@ -399,6 +400,7 @@ test('compra com conta: avisos no site e por e-mail em cada etapa', async () => 
   await pagamentos.simular(pedido, true);
   enviados.length = 0;
   for (const s of ['em_separacao', 'enviado', 'entregue']) await pedidos.mudarStatus(pedido.id, s, { autor: 'Equipe' });
+  await esperarEmails(enviados, 3);
   assert.deepEqual(enviados.map(e => e.assunto), [`Estamos separando o pedido ${codigo}`, `Seu pedido ${codigo} foi enviado`, `Pedido ${codigo} entregue`]);
   assert.match((await n.abrir('/')).text, /4 avisos novos/);
   assert.ok((await n.abrir('/conta/avisos')).text.includes('Seu pedido saiu para entrega'));

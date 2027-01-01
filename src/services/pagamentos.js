@@ -12,7 +12,7 @@ export const provedor = () => env.mercadoPago.token ? 'mercadopago' : env.produc
 
 /** Cria a cobrança do pedido, ou devolve a que já existe. */
 export async function iniciar(pedido, cfg) {
-  const nome = provedor(), tipo = pedido.forma_pagamento === 'pix' ? 'pix' : 'cartao';
+  const nome = provedor(), tipo = { pix: 'pix', boleto: 'boleto' }[pedido.forma_pagamento] || 'cartao';
   if (!nome) throw new ErroNegocio('O pagamento on-line ainda não está disponível.');
   const existente = (await Pagamento.doPedido(pedido.id)).find(p => p.tipo === tipo && p.dados && p.status === 'pending');
   if (existente) return existente;
@@ -84,11 +84,11 @@ export async function reembolsar(pedidoId, valor, chave) {
   return true;
 }
 
-/** Cancela o Pix em aberto quando o pedido é cancelado, para ninguém pagar um pedido que não existe mais. */
+/** Fecha tudo o que ainda poderia ser pago quando o pedido é cancelado: Pix, boleto e a página de pagamento. */
 export async function cancelarAbertos(pedidoId) {
   for (const p of await Pagamento.doPedido(pedidoId)) {
-    if (p.provedor === 'mercadopago' && p.tipo === 'pix' && p.status === 'pending') {
-      await mercadoPago.cancelar(p.provedor_id).catch(erro => log.warn({ erro: erro.message }, 'Não foi possível cancelar o Pix'));
-    }
+    if (p.provedor !== 'mercadopago' || p.status !== 'pending') continue;
+    const fechar = { pix: mercadoPago.cancelar, ticket: mercadoPago.cancelar, cartao: mercadoPago.encerrarCheckout, boleto: mercadoPago.encerrarCheckout }[p.tipo];
+    await fechar?.(p.provedor_id).catch(erro => log.warn({ erro: erro.message }, 'Não foi possível cancelar a cobrança'));
   }
 }

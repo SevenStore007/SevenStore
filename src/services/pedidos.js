@@ -9,6 +9,7 @@ import * as Produto from '../models/Produto.js';
 import { ErroNegocio, naoEncontrado } from '../utils/erros.js';
 import { STATUS_PEDIDO } from '../utils/formatos.js';
 import * as email from './email.js';
+import { FOLGA_BOLETO_DIAS } from './mercadoPago.js';
 import * as pagamentos from './pagamentos.js';
 import * as pontos from './pontos.js';
 import { calcularTotais, problemaCupom, subtotalDe } from './precos.js';
@@ -66,8 +67,8 @@ export async function criarDoSite({ linhas, comprador, endereco, forma, cupomCod
     const regra = clienteId ? pontos.regra(cfg) : null;
     const novo = await Pedido.inserir({
       ...comprador, ...endereco, ...totais, chave_envio: chaveEnvio, origem: 'site', cliente_id: clienteId, forma_pagamento: forma,
-      cupom_id: cupom?.id, cupom_codigo: cupom?.codigo, frete_servico: frete.nome, frete_prazo: frete.prazo, entrega_propria: frete.propria ? 1 : 0, pontos_cada: regra?.cada, pontos_ganha: regra?.ganha,
-      reservado_ate: new Date(Date.now() + cfg.minutos_reserva * 60_000)
+      cupom_id: cupom?.id, cupom_codigo: cupom?.codigo, frete_servico: frete.nome, frete_servico_id: frete.servicoId, frete_prazo: frete.prazo, entrega_propria: frete.propria ? 1 : 0, pontos_cada: regra?.cada, pontos_ganha: regra?.ganha,
+      reservado_ate: new Date(Date.now() + (forma === 'boleto' ? (cfg.boleto_dias + FOLGA_BOLETO_DIAS) * 1440 : cfg.minutos_reserva) * 60_000)
     }, itens);
     if (cupom) await Cupom.usar(cupom.id);
     await baixarEstoque(novo, itens);
@@ -166,7 +167,12 @@ export async function confirmarPagamento(pedidoId) {
       if (!(erro instanceof ErroNegocio)) throw erro;
       alerta = 'Pago depois do prazo e sem estoque. Combine com o cliente ou faça o reembolso.';
     }
-    if (p.cupom_id) await Cupom.usar(p.cupom_id);
+    if (p.cupom_id) {
+      // O cancelamento tinha devolvido o cupom, e ele pode ter sido usado em outra compra.
+      const cupom = await Cupom.porCodigo(p.cupom_codigo, { travar: true, clienteId: p.cliente_id });
+      if (!alerta && cupom?.limite_uso != null && cupom.usos >= cupom.limite_uso) alerta = 'Pago depois de cancelado, com um cupom que já foi usado em outra compra. Confira antes de separar.';
+      await Cupom.usar(p.cupom_id);
+    }
     await Pedido.atualizar(pedidoId, { status: 'pago', pago_em: new Date(), alerta });
     await Pedido.registrar(pedidoId, 'pago', 'Pagamento on-line', alerta || 'Pago depois do prazo; estoque reservado novamente');
     await Produto.recalcularVendidos(itens.map(i => i.produto_id));

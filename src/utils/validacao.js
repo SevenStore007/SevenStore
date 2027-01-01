@@ -67,3 +67,11 @@ export function validar(esquema, dados) {
   throw new ErroNegocio(campos.geral || 'Confira os campos destacados.', { campos });
 }
 export { z };
+
+function cpfValido(c) {
+  if (!/^\d{11}$/.test(c) || /^(.)\1{10}$/.test(c)) return false;
+  const digito = n => { const r = [...c.slice(0, n)].reduce((s, x, i) => s + Number(x) * (n + 1 - i), 0) * 10 % 11; return r === 10 ? 0 : r; };
+  return digito(9) === Number(c[9]) && digito(10) === Number(c[10]);
+}
+export const cpf = z.preprocess(v => digitos(comoTexto(v)), z.string().refine(cpfValido, 'Esse CPF não é válido. Confira os números.'));
+export const chaveNotaOpcional = z.preprocess(v => digitos(comoTexto(v)), z.string().regex(/^(\d{44})?$/, 'A chave da nota fiscal tem 44 números.'));

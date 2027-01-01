@@ -1,0 +1,1 @@
+<% if (DIAS.some(([dia]) => cfg[`horario_${dia}`])) { %><ul class="horarios"><% for (const [dia, nome] of DIAS) { %><li><span><%= nome %>:</span> <b><%= cfg[`horario_${dia}`] || 'Fechado' %></b></li><% } %></ul><% } else { %><p>A preencher</p><% } %>

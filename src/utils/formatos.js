@@ -44,7 +44,9 @@ export const STATUS_PEDIDO = {
 export const AVISO_PEDIDO = {
   pago: 'Pagamento confirmado', em_separacao: 'Estamos separando as suas peças', enviado: 'Seu pedido saiu para entrega', entregue: 'Pedido entregue', cancelado: 'Pedido cancelado', devolvido: 'Pedido devolvido'
 };
-export const FORMAS_PAGAMENTO = { pix: 'Pix', credito: 'Cartão de crédito', debito: 'Cartão de débito', dinheiro: 'Dinheiro' };
+export const FORMAS_PAGAMENTO = { pix: 'Pix', credito: 'Cartão de crédito', debito: 'Cartão de débito', boleto: 'Boleto', dinheiro: 'Dinheiro' };
+/** Nome do campo nas configurações e o dia que aparece no site. */
+export const DIAS = [['segunda', 'Segunda-feira'], ['terca', 'Terça-feira'], ['quarta', 'Quarta-feira'], ['quinta', 'Quinta-feira'], ['sexta', 'Sexta-feira'], ['sabado', 'Sábado'], ['domingo', 'Domingo']];
 export const ORIGENS = { site: 'Site', whatsapp: 'WhatsApp', loja: 'Loja física' };
 export const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
 

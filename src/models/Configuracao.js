@@ -1,15 +1,18 @@
 import { q } from '../config/db.js';
+import { DIAS } from '../utils/formatos.js';
 
 /** Valores usados enquanto a loja não preenche o painel. Vazio aparece como "a preencher". */
 export const PADRAO = {
   nome: 'Seven Store',
   aviso_topo: '',
-  whatsapp: '', email: '', endereco: '', horario: '', cnpj: '', razao_social: '',
-  instagram: '', tiktok: '', mapa_url: '',
+  whatsapp: '', email: '', endereco: '', cnpj: '', razao_social: '', inscricao_estadual: '',
+  ...Object.fromEntries(DIAS.map(([dia]) => [`horario_${dia}`, 'Aberto 24 horas'])),
+  instagram: '', tiktok: '', mapa_url: '', feito_por_url: 'https://nex7step.vercel.app',
   pix_percentual: 3,
   parcelas: 6,
   minutos_reserva: 30,
-  cep_origem: '',
+  boleto_ativo: false, boleto_dias: 3,
+  cep_origem: '', remetente_rua: '', remetente_numero: '', remetente_complemento: '', remetente_bairro: '', remetente_cidade: '', remetente_uf: '',
   frete_gratis_acima: 0,
   melhor_envio_ativo: false,
   pontos_ativo: false, pontos_trocas: true, pontos_cada: 1000, pontos_ganha: 1,
@@ -39,7 +42,7 @@ export async function salvar(dados) {
 export const esquecer = () => { guardado = null; };
 
 const OBRIGATORIOS = {
-  whatsapp: 'WhatsApp', email: 'E-mail', endereco: 'Endereço', horario: 'Horário de atendimento', cnpj: 'CNPJ',
+  whatsapp: 'WhatsApp', email: 'E-mail', endereco: 'Endereço', cnpj: 'CNPJ',
   instagram: 'Instagram', tiktok: 'TikTok', cep_origem: 'CEP de origem do frete'
 };
 export const pendencias = cfg => Object.entries(OBRIGATORIOS).filter(([chave]) => !cfg[chave]).map(([, nome]) => nome);

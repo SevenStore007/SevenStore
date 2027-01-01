@@ -42,10 +42,11 @@
         <li class="so-icone"><%- icone('cc-mastercard') %><span class="oculto">Mastercard</span></li>
         <li><svg class="ic bandeira" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-width="4"><path stroke="#f5b800" d="M8.700 4.700a8 8 0 0 1 10.600 4.200"/><path stroke="#0098d8" d="M19.300 15.200a8 8 0 0 1-10.600 4.100"/><path stroke="#e0301e" d="M5.800 17a8 8 0 0 1 0-10"/></g></svg>Elo</li>
         <li><svg class="ic bandeira" viewBox="0 0 24 24" aria-hidden="true"><rect y="4" width="24" height="16" rx="3" fill="#b3131b"/><path fill="#fff" d="M7 8h2v3h6V8h2v8h-2v-3H9v3H7z"/></svg>Hipercard</li>
+        <% if (cfg.boleto_ativo) { %><li><%- icone('barcode') %>Boleto</li><% } %>
       </ul>
     </div>
   </div>
-  <div class="direitos largura"><p>© <%= new Date().getFullYear() %> <%= cfg.razao_social || 'Seven Store' %>. CNPJ: <%= cfg.cnpj || 'a preencher' %>. Todos os direitos reservados.</p><p class="feito-por">Site feito pela <b>NEX<i>7</i> STEP</b></p></div>
+  <div class="direitos largura"><p>© <%= new Date().getFullYear() %> <%= cfg.razao_social || 'Seven Store' %>. CNPJ: <%= cfg.cnpj || 'a preencher' %>. Todos os direitos reservados.</p><p class="feito-por">Site feito pela <% if (cfg.feito_por_url) { %><a href="<%= cfg.feito_por_url %>" target="_blank" rel="noopener"><b>NEX<i>7</i> STEP</b></a><% } else { %><b>NEX<i>7</i> STEP</b><% } %></p></div>
 </footer>
 <a class="zap-flutuante" href="<%= zap('Olá! Vim pelo site da Seven Store.') %>" <% if (cfg.whatsapp) { %>target="_blank" rel="noopener"<% } %> aria-label="Falar com a loja pelo WhatsApp"><%- icone('whatsapp') %></a>
 </body>

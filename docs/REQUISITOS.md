@@ -74,6 +74,10 @@ Lista do que a loja decide (regras de negócio), do que ela faz (requisitos func
 | RN39 | A loja pode desligar o programa inteiro ou só as trocas. O saldo dos clientes fica guardado |
 | RN40 | Produto fora de estoque não é vendido, fica no fim das listas e aceita pedido de aviso |
 | RN41 | Quem pediu aviso é informado uma vez quando a peça volta. O aviso não reserva a peça |
+| RN42 | A entrega em Uberlândia custa R$ 15 fixos, com qualquer peso. O valor muda no painel |
+| RN43 | O boleto só aparece quando a loja liga. As peças ficam reservadas até 5 dias depois do vencimento |
+| RN44 | A etiqueta só vai ao carrinho do Melhor Envio com o pedido pago, e uma vez por pedido. O site nunca paga a etiqueta sozinho |
+| RN45 | O CPF usado na etiqueta não fica gravado na loja |
 
 ### Loja e equipe
 
@@ -155,6 +159,10 @@ Situação: **Pronto** funciona hoje. **Falta a chave** está programado, mas de
 | RF47 | Pedir aviso de reposição por produto, tamanho e cor | Pronto |
 | RF48 | Receber o aviso de reposição por e-mail | Falta a chave |
 | RF49 | Preparar o aviso de reposição no WhatsApp para a equipe enviar | Pronto |
+| RF50 | Pagar com boleto | Falta a chave |
+| RF51 | Levar a etiqueta ao carrinho do Melhor Envio e buscar o rastreio | Falta a chave |
+| RF52 | Testar e-mail, domínio, Mercado Pago e Melhor Envio pelo painel | Pronto |
+| RF53 | Mudar o horário de cada dia e o link da NEX7 STEP no rodapé | Pronto |
 
 ### Futuro
 

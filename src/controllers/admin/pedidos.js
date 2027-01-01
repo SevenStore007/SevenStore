@@ -1,18 +1,20 @@
 import { transacao } from '../../config/db.js';
 import { avisarNaProxima } from '../../middlewares/locais.js';
+import * as Configuracao from '../../models/Configuracao.js';
 import * as Devolucao from '../../models/Devolucao.js';
 import * as Pagamento from '../../models/Pagamento.js';
 import * as Pedido from '../../models/Pedido.js';
 import * as Produto from '../../models/Produto.js';
 import * as Cliente from '../../models/Cliente.js';
 import { auditar } from '../../services/auditoria.js';
+import * as etiquetas from '../../services/etiquetas.js';
 import * as pagamentos from '../../services/pagamentos.js';
 import { Endereco } from '../loja/checkout.js';
 import { acertar } from '../../services/pontos.js';
 import * as pedidos from '../../services/pedidos.js';
 import { ErroNegocio, naoEncontrado } from '../../utils/erros.js';
 import { brl, FORMAS_PAGAMENTO, ORIGENS, STATUS_PEDIDO } from '../../utils/formatos.js';
-import { dinheiroOpcional, dinheiro, email, id, inteiro, linhaUnica, marcado, telefoneOpcional, texto, textoLongo, textoOpcional, validar, z } from '../../utils/validacao.js';
+import { chaveNotaOpcional, cpf, dinheiroOpcional, dinheiro, email, id, inteiro, linhaUnica, marcado, telefoneOpcional, texto, textoLongo, textoOpcional, validar, z } from '../../utils/validacao.js';
 import { intervalo } from './painel.js';
 
 const conhecido = (mapa, v) => Object.hasOwn(mapa, v || '') ? v : '';
@@ -36,6 +38,7 @@ export async function ver(req, res) {
   const variacoes = Object.fromEntries(await Promise.all([...new Set(itens.map(i => i.produto_id))].map(async x => [x, await Produto.variacoes(x)])));
   res.render('admin/pedidos/ver', {
     titulo: `Pedido ${p.codigo}`, p, itens, historico, cobrancas, devolucoes, variacoes, reembolsavel, proximos: Pedido.TRANSICOES[p.status],
+    etiqueta: { podeLevar: etiquetas.podeLevar(p), falta: etiquetas.faltaNoRemetente(await Configuracao.carregar()) },
     devolviveis: ['enviado', 'entregue'].includes(p.status) ? itens.map(i => ({ ...i, livre: i.quantidade - Number(usadas.find(u => u.id === i.id)?.n || 0) })).filter(i => i.livre > 0) : []
   });
 }
@@ -55,6 +58,21 @@ export async function salvarRastreio(req, res) {
   await auditar(req, 'informou rastreio', 'pedido', p.id, { rastreio: p.rastreio }, { rastreio });
   avisarNaProxima(req, 'Rastreio salvo.');
   res.redirect(`/admin/pedidos/${p.id}`);
+}
+export async function criarEtiqueta(req, res) {
+  const p = await daRota(req);
+  const d = validar(z.object({ cpf, chave_nota: chaveNotaOpcional }), req.body);
+  const etiqueta = await etiquetas.levarAoCarrinho(p.id, { cpf: d.cpf, chaveNota: d.chave_nota }, await Configuracao.carregar());
+  await auditar(req, 'levou ao carrinho do Melhor Envio', 'pedido', p.id, null, { etiqueta });
+  avisarNaProxima(req, 'Etiqueta no carrinho do Melhor Envio. Pague e imprima por lá.');
+  res.redirect(`/admin/pedidos/${p.id}#etiqueta`);
+}
+export async function atualizarEtiqueta(req, res) {
+  const p = await daRota(req);
+  const r = await etiquetas.atualizar(p);
+  if (r.rastreio) await auditar(req, 'buscou o rastreio', 'pedido', p.id, { rastreio: p.rastreio }, { rastreio: r.rastreio });
+  avisarNaProxima(req, r.texto);
+  res.redirect(`/admin/pedidos/${p.id}#etiqueta`);
 }
 export async function resolverAlerta(req, res) {
   const p = await daRota(req);
